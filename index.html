@@ -316,15 +316,19 @@ function medalSection(d){
     <div class="tw"><table class="medals"><thead><tr><th>#</th><th>Country</th><th class="n">Gold</th><th class="n">Silver</th><th class="n">Bronze</th><th class="n">Total</th><th class="n">Bouts</th><th class="n">W–L</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 const RNL={"Qualifier (last 16)":"last 16","Quarter-final":"quarter-final","Semi-final":"semi-final","Final":"final"};
-function how(f){const m=(f.win_method||"").toLowerCase(),v=(f.video_method||"").toLowerCase();
-  if(m.startsWith("appeal"))return "judges";
-  const t=m||v;if(!t||t.includes("walkover"))return "";
-  if(/checkmate|resign|time/.test(t))return "chess";
-  if(/ko|retire|stoppage/.test(t))return "boxing";
-  return "judges";}
+function sub(f){const m=(f.win_method||"").toLowerCase(),v=(f.video_method||"").toLowerCase();
+  if(m.startsWith("appeal"))return "Appeal";
+  const t=m||v;if(!t||t.includes("walkover")||t==="not shown")return "";
+  if(t.includes("resign"))return "Resign";if(/\btime\b/.test(t))return "Time";if(t.includes("checkmate"))return "Mate";
+  if(t.includes("point")||t.includes("judge"))return "Judges";
+  if(/\bko\b/.test(t)&&!t.includes("tko"))return "KO";
+  if(/tko|retire|stoppage/.test(t))return "TKO";
+  return "";}
+const KIND={Mate:"chess",Time:"chess",Resign:"chess",KO:"boxing",TKO:"boxing",Judges:"boxing",Appeal:"appeal"};
+function how(f){return KIND[sub(f)]||"";}
 const real=f=>f.fighter_b&&f.winner&&!/Walkover|Exhibition/.test(f.round);
-function split(L,won){const o={chess:0,boxing:0,judges:0};for(const f of L){const h=how(f);if(h&&won(f))o[h]++;}return o;}
-const splitTxt=(o,verb)=>{const t=["chess","boxing","judges"].filter(k=>o[k]).map(k=>`${o[k]} by ${k==="judges"?"decision":k}`);return t.length?verb+" "+t.join(", "):"";};
+function split(L,won){const o={chess:0,boxing:0,appeal:0};for(const f of L){const h=how(f);if(h&&won(f))o[h]++;}return o;}
+const splitTxt=(o,verb)=>{const t=["chess","boxing","appeal"].filter(k=>o[k]).map(k=>k==="appeal"?`${o[k]} on appeal`:`${o[k]} by ${k}`);return t.length?verb+" "+t.join(", "):"";};
 function profiles(){
   const P={};
   for(const f of FIGHTS)for(const [n,c] of [[f.fighter_a,f.country_a],[f.fighter_b,f.country_b]]){if(!n)continue;
@@ -379,9 +383,10 @@ function renderCountries(){
   const elite=f=>f.division==="Men"||f.division==="Women";
   const FMT=[["All bouts",()=>true],["5 rounds · Men & Women before the final",f=>elite(f)&&f.round!=="Final"],["5 rounds · Juniors & Masters (2-min boxing, headgear)",f=>!elite(f)],["7 rounds · Men & Women finals",f=>elite(f)&&f.round==="Final"]];
   const srows=FMT.map(([lab,fn])=>{const A=FIGHTS.filter(f=>real(f)&&fn(f)),t=split(A,()=>true),n=A.length,pc=k=>n?Math.round(100*t[k]/n)+"%":"–";
-    return `<tr><td class="cn">${esc(lab)}</td><td class="n">${n}</td><td class="n">${t.chess} <small>${pc("chess")}</small></td><td class="n">${t.boxing} <small>${pc("boxing")}</small></td><td class="n">${t.judges}</td><td class="n">${avg(rn(A))}</td><td class="n">${avg(rn(A.filter(f=>how(f)==="chess")))}</td><td class="n">${avg(rn(A.filter(f=>how(f)==="boxing")))}</td></tr>`;}).join("");
-  const hdr=`<div class="tw" style="margin-bottom:16px"><table class="medals stats"><thead><tr><th>Format</th><th class="n">Bouts</th><th class="n">By chess</th><th class="n">By boxing</th><th class="n">Decision</th><th class="n">Avg finish</th><th class="n">Chess finish</th><th class="n">Boxing finish</th></tr></thead><tbody>${srows}</tbody></table></div>`;
-  document.getElementById("cats").innerHTML=`<section class="cat"><h2>Countries<small>${cs.length} countr${cs.length===1?"y":"ies"} · ranked by medals</small></h2>${hdr}${cards?`<div class="cgrid">${cards}</div>`:'<p class="empty">No country matches. Clear the filters.</p>'}<p class="note">Records leave out walkovers and exhibitions. Chess wins are checkmate, resignation or time; boxing wins are KO, TKO or retirement; decisions include judges and appeals. Finish columns give the average round in which bouts ended (odd rounds are chess, even rounds boxing). Click a fighter to see all their bouts.</p></section>`;
+    const sc=k=>A.filter(f=>sub(f)===k).length,det=ks=>ks.map(k=>`${sc(k)} ${k==="Mate"?"mate":k==="Judges"?"judges":k.toLowerCase()}`).join(" · ");
+    return `<tr><td class="cn">${esc(lab)}</td><td class="n">${n}</td><td class="n">${t.chess} <small>${pc("chess")}</small><br><small>${det(["Mate","Time","Resign"])}</small></td><td class="n">${t.boxing} <small>${pc("boxing")}</small><br><small>${det(["KO","TKO","Judges"])}</small></td><td class="n">${t.appeal}</td><td class="n">${avg(rn(A))}</td><td class="n">${avg(rn(A.filter(f=>how(f)==="chess")))}</td><td class="n">${avg(rn(A.filter(f=>how(f)==="boxing")))}</td></tr>`;}).join("");
+  const hdr=`<div class="tw" style="margin-bottom:16px"><table class="medals stats"><thead><tr><th>Format</th><th class="n">Bouts</th><th class="n">By chess</th><th class="n">By boxing</th><th class="n">Appeal</th><th class="n">Avg finish</th><th class="n">Chess finish</th><th class="n">Boxing finish</th></tr></thead><tbody>${srows}</tbody></table></div>`;
+  document.getElementById("cats").innerHTML=`<section class="cat"><h2>Countries<small>${cs.length} countr${cs.length===1?"y":"ies"} · ranked by medals</small></h2>${hdr}${cards?`<div class="cgrid">${cards}</div>`:'<p class="empty">No country matches. Clear the filters.</p>'}<p class="note">Records leave out walkovers and exhibitions. Chess wins are checkmate, time or resignation. Boxing wins are KO, TKO (incl. retirements and medical stoppages) or a judges’ decision, which settles a bout that ends drawn on the board. Appeal: results reversed by the appeals committee. Finish columns give the average round in which bouts ended (odd rounds are chess, even rounds boxing). Click a fighter to see all their bouts.</p></section>`;
 }
 function renderMedals(){
   const M=medalists();
