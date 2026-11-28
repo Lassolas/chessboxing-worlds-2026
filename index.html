@@ -388,13 +388,13 @@ function profiles(){
 function openCountry(c,d){
   const C=profiles(),ps=(C[c]||[]).filter(p=>!d||p.div===d),s=document.getElementById("sheet");
   const m=medalTable(d).find(t=>t.c===c)||{G:0,S:0,B:0},r=record(c,d);
-  const cats=[...new Set(ps.map(p=>p.cat))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-  const body=cats.map(cat=>{const L=ps.filter(p=>p.cat===cat).sort((a,b)=>a.ord-b.ord);
-    return `<div class="ct" style="margin-top:16px">${esc(catL(cat))}</div>`+L.map(p=>{
+  const wt=s=>{const m=s.match(/([+-])(\d+)/);return m?(+m[2])+(m[1]==="+"?1000:0):0},mr=p=>p.kind?"GSB".indexOf(p.kind):3;
+  const L=ps.slice().sort((a,b)=>mr(a)-mr(b)||wt(a.cat)-wt(b.cat)||a.cat.localeCompare(b.cat)||a.n.localeCompare(b.n,LANG));
+  const body=L.map(p=>{
       const bouts=p.L.slice().sort((a,b)=>+a.round_order-+b.round_order).map(f=>{const op=f.fighter_a===p.n?f.fighter_b:f.fighter_a,won=f.winner===p.n;
         const res=!f.winner?"?":!op?t("Walkover"):(LANG==="fr"?(won?"V":"D"):(won?"W":"L"))+(shortMethod(f)!=="—"?" · "+shortMethod(f):"")+(roundNum(f)?" "+roundNum(f):"");
         return `<button class="cb" data-open="${esc(f.fight_id)}" data-back="${esc(p.n)}"><i class="pz ${f.fighter_a===p.n?"w":"b"}"></i><span class="cr">${esc(rdL(f.round).replace(/^Quarter-final$/,"Quarter-final"))}</span><span class="co">${op?"vs "+esc(op)+" <small>"+esc(cc(f.fighter_a===p.n?f.country_b:f.country_a))+"</small>":t("no opponent")}</span><span class="cw ${won?"w":"l"}">${esc(res)}</span></button>`;}).join("");
-      return `<div class="cf"><div class="ch"><a href="#" data-f="${esc(p.n)}">${esc(p.n)}</a><span class="fr">${p.w}–${p.l}</span>${p.kind?`<span class="md m-${p.kind.toLowerCase()}">${p.res}</span>`:`<span class="fx">${esc(p.res)}</span>`}</div>${bouts}</div>`;}).join("");}).join("");
+      return `<div class="cf"><div class="ch"><a href="#" data-f="${esc(p.n)}">${esc(p.n)}</a><span class="fx">${esc(catL(p.cat))}</span><span class="fr">${p.w}–${p.l}</span>${p.kind?`<span class="md m-${p.kind.toLowerCase()}">${p.res}</span>`:`<span class="fx">${esc(p.res)}</span>`}</div>${bouts}</div>`;}).join("");
   s.innerHTML=`<button class="close" id="close">${t("Close")}</button>
     <div class="eyebrow">${esc(t(d||"All divisions"))}</div>
     <h3>${esc(ctyL(c))}</h3>
