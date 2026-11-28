@@ -127,6 +127,7 @@ section.cat h2 small{font-family:var(--cond);font-size:15px;font-weight:600;text
 .cards .row{padding:10px 12px;min-height:44px}
 .cards .row .nm{font-size:19px;white-space:normal}
 .cards .row+.row::before{content:"VS";position:absolute;left:50%;top:-9px;transform:translateX(-50%) skewX(-10deg);font-family:var(--display);font-size:14px;line-height:16px;padding:1px 8px;background:var(--red);color:#fff;letter-spacing:.06em}
+.cards .row.nf::before{content:none}
 .cards .foot{padding:6px 12px;font-size:13px}
 .cards .foot .m{font-size:15px}
 /* sheet */
@@ -254,7 +255,7 @@ function medalOf(f,n){
 }
 let LANG="en";
 try{const u=new URLSearchParams(location.search).get("lang");LANG=u==="fr"||u==="en"?u:(localStorage.getItem("wcbo-lang")||((navigator.language||"").startsWith("fr")?"fr":"en"));}catch(e){}
-const FR={"Weight classes":"Catégories de poids",
+const FR={"Weight classes":"Catégories de poids","Gold, no fight":"Or sans combat",
  "Gold":"Or","Silver":"Argent","Bronze":"Bronze","gold":"or","silver":"argent","bronze":"bronze",
  "Men":"Hommes","Women":"Femmes","Masters":"Masters","Juniors":"Juniors","Medals":"Médailles","Countries":"Pays",
  "Last 16":"8es de finale","Quarter-finals":"Quarts de finale","Semi-finals":"Demi-finales","Final":"Finale",
@@ -303,6 +304,7 @@ function shortMethod0(f){
   const m=(f.win_method||f.video_method||"").toLowerCase();
   if(!m) return "—";
   if(m.startsWith("appeal")) return "Appeal";
+  if(m.includes("sole entrant")) return "Gold, no fight";
   if(m.includes("walkover")) return "Walkover";
   if(m.includes("resign")) return "Resign";
   if(m.includes("time")) return "Time";
@@ -351,7 +353,7 @@ function boutHTML(f,abs){
   const qq=q.toLowerCase();
   const hit=active()&&match(f);
   const cls=["bout",hit?"hot":"",active()&&!hit?"dim":""].join(" ");
-  const row=(n,c)=>{if(!n&&f.round.startsWith("Walkover"))return `<div class="row"><span class="ctry"></span><span class="nm">${t("no opponent")}</span></div>`;
+  const row=(n,c)=>{if(!n&&f.round.startsWith("Walkover"))return `<div class="row nf"><span class="ctry"></span><span class="nm">${t("no opponent")}</span></div>`;
     const me=active()&&(!qq||n.toLowerCase().includes(qq))&&(!country||c===country);
     return `<div class="row${f.winner===n?" w":""}${me?" me":""}"><i class="pz ${n===f.fighter_a?"w":"b"}" title="${t(n===f.fighter_a?"White pieces":"Black pieces")}"></i><span class="ctry">${esc(cc(c))}</span><span class="nm" title="${esc(n)}">${esc(n)}</span>${(k=>k?`<span class="md m-${k.toLowerCase()}" title="${MLAB[k]}">${MLAB[k]}</span>`:"")(medalOf(f,n))}</div>`;};
   return `<button class="${cls}" data-id="${f.fight_id}" style="${abs}" aria-label="${esc(f.fighter_a)} versus ${esc(f.fighter_b||"no opponent")}, ${esc(f.round)}">
@@ -550,8 +552,8 @@ function open(id,back){
     [t("Method"),esc(tx(f,"video_method")||t(f.win_method)||"—")],
     [t("Ended in"),esc(tx(f,"video_round")||"—")],
     [t("Stoppages"),esc(tx(f,"video_stoppages")||"—")],
-    [t("Video"),f.video_id?`<span class="ts">${esc(f.video_start)} → ${esc(f.video_end)}</span><br><span class="ts" style="color:var(--muted)">${esc(f.video_id)}</span>`:t("No video yet")],
-    [t("Scheduled"),esc(`${f.date} · ${sessL(f.session)} · ${f.scheduled_time}`)],
+    [t("Video"),f.video_id?`<span class="ts">${esc(f.video_start)} → ${esc(f.video_end)}</span><br><span class="ts" style="color:var(--muted)">${esc(f.video_id)}</span>`:f.fighter_b?t("No video yet"):"—"],
+    [t("Scheduled"),f.date?esc(`${f.date} · ${sessL(f.session)} · ${f.scheduled_time}`):"—"],
   ];
   if(f.notes) rows.push([t("Notes"),esc(tx(f,"notes"))]);
   s.innerHTML=`<button class="close" id="close">${t("Close")}</button>
