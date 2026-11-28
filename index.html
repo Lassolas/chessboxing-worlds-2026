@@ -75,6 +75,7 @@ section.cat h2 small{font-family:var(--body);font-size:13px;font-weight:500;text
 .bout.dim{opacity:.35}
 .row{display:flex;align-items:center;gap:6px;padding:4px 8px;min-height:22px}
 .row+.row{border-top:1px solid var(--line)}
+.pz{flex:none;width:10px;height:10px;border-radius:2px;border:1px solid var(--muted);display:inline-block}.pz.w{background:#fff}.pz.b{background:#111}
 .row .ctry{font-family:var(--mono);font-size:10px;color:var(--muted);width:28px;flex:none}
 .row .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}
 .row.w .nm{color:var(--win);font-weight:600}
@@ -247,7 +248,7 @@ function boutHTML(f,abs){
   const cls=["bout",hit?"hot":"",active()&&!hit?"dim":""].join(" ");
   const row=(n,c)=>{if(!n&&f.round.startsWith("Walkover"))return `<div class="row"><span class="ctry"></span><span class="nm">no opponent</span></div>`;
     const me=active()&&(!qq||n.toLowerCase().includes(qq))&&(!country||c===country);
-    return `<div class="row${f.winner===n?" w":""}${me?" me":""}"><span class="ctry">${esc(cc(c))}</span><span class="nm" title="${esc(n)}">${esc(n)}</span>${(k=>k?`<span class="md m-${k.toLowerCase()}" title="${MLAB[k]} medal">${MLAB[k]}</span>`:"")(medalOf(f,n))}</div>`;};
+    return `<div class="row${f.winner===n?" w":""}${me?" me":""}"><i class="pz ${n===f.fighter_a?"w":"b"}" title="${n===f.fighter_a?"White":"Black"} pieces"></i><span class="ctry">${esc(cc(c))}</span><span class="nm" title="${esc(n)}">${esc(n)}</span>${(k=>k?`<span class="md m-${k.toLowerCase()}" title="${MLAB[k]} medal">${MLAB[k]}</span>`:"")(medalOf(f,n))}</div>`;};
   return `<button class="${cls}" data-id="${f.fight_id}" style="${abs}" aria-label="${esc(f.fighter_a)} versus ${esc(f.fighter_b||"no opponent")}, ${esc(f.round)}">
     ${row(f.fighter_a,f.country_a)}${row(f.fighter_b,f.country_b)}
     <div class="foot"><span class="m">${esc(shortMethod(f))} ${esc(roundNum(f))}</span><span>${esc(f.session.replace(" afternoon"," PM").replace(" morning"," AM").replace("Gala night","Gala"))}</span></div>
@@ -379,7 +380,7 @@ function openFighter(n){
     const won=f.winner===n,ex=/Exhibition/.test(f.round),wo=/Walkover/.test(f.round);
     const res=!f.winner?"Result unknown":wo&&!op?"Walkover":(won?"Won":"Lost")+(shortMethod(f)!=="—"?" · "+shortMethod(f):"")+(roundNum(f)?" "+roundNum(f):"");
     return `<button class="fbout" data-open="${esc(f.fight_id)}" data-back="${esc(n)}"><div class="rd"><span>${esc(RN[f.round]?.replace(/s$/,"")||f.round)}${ex?"":""}</span><span class="res ${won?"w":"l"}">${esc(res)}</span></div>
-      <div class="op">${op?`vs ${esc(op)} <span style="color:var(--muted)">${esc(cc(oc))}</span>`:"No opponent"} · <span style="color:var(--muted)">${esc(f.category)} · ${esc(f.date)}</span></div>
+      <div class="op">${op?`<i class="pz ${f.fighter_a===n?"w":"b"}" title="${f.fighter_a===n?"White":"Black"} pieces"></i> ${f.fighter_a===n?"White":"Black"} vs ${esc(op)} <span style="color:var(--muted)">${esc(cc(oc))}</span>`:"No opponent"} · <span style="color:var(--muted)">${esc(f.category)} · ${esc(f.date)}</span></div>
       ${f.video_comment?`<p>${esc(f.video_comment)}</p>`:""}</button>`;}).join("");
   s.innerHTML=`<button class="close" id="close">Close</button>
     <div class="eyebrow">${esc(c)} · ${esc([...new Set(L.map(f=>f.category))].join(", "))}</div>
@@ -397,6 +398,7 @@ function open(id,back){
   const s=document.getElementById("sheet");
   const yt=f.video_id?`https://www.youtube.com/watch?v=${encodeURIComponent(f.video_id)}&t=${secs(f.video_start)}s`:"";
   const rows=[
+    ["Pieces",f.fighter_b?`<i class="pz w"></i> White: ${esc(f.fighter_a)}<br><i class="pz b"></i> Black: ${esc(f.fighter_b)}`:"—"],
     ["Method",esc(f.video_method||f.win_method||"—")],
     ["Ended in",esc(f.video_round||"—")],
     ["Stoppages",esc(f.video_stoppages||"—")],
