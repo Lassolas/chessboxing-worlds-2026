@@ -102,6 +102,13 @@ section.cat h2 small{font-family:var(--body);font-size:13px;font-weight:500;text
 .fbout .rd{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:15px;display:flex;justify-content:space-between;gap:8px}
 .fbout .rd .res.w{color:var(--accent)}.fbout .rd .res.l{color:var(--muted)}
 .fbout .op{font-size:13px;margin-top:2px}.fbout p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.cf{border:1px solid var(--line);border-radius:5px;padding:8px 10px;margin-top:8px;background:var(--bg)}
+.cf .ch{display:flex;gap:8px;align-items:baseline}.cf .ch a{flex:1;min-width:0;font-weight:700;color:inherit;text-decoration:none;overflow-wrap:anywhere}.cf .ch a:hover{color:var(--accent)}
+.cf .fr{font-family:var(--mono);font-size:12px;color:var(--muted)}.cf .fx{font-size:12px;color:var(--muted)}
+.cb{display:flex;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;font-size:13px;color:inherit;background:none;border:0;border-top:1px solid var(--line);padding:5px 0;margin-top:6px;cursor:pointer}
+.cb:hover .co,.cb:focus-visible .co{color:var(--accent)}
+.cb .cr{flex:none;width:92px;color:var(--muted);font-size:12px}.cb .co{flex:1;min-width:0;overflow-wrap:anywhere}.cb .co small{color:var(--muted);font-family:var(--mono);font-size:10px}
+.cb .cw{flex:none;font-family:var(--mono);font-size:12px}.cb .cw.w{color:var(--accent);font-weight:600}.cb .cw.l{color:var(--muted)}
 .fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .fstats div{background:var(--accent-soft);border-radius:5px;padding:8px 10px}.fstats b{display:block;font-family:var(--display);font-size:20px}.fstats span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .sheet h3 .vs{color:var(--accent);font-size:20px;padding:0 4px}
@@ -302,7 +309,7 @@ function medalSection(d){
   const T=medalTable(d);
   let rank=0,prev=null;
   const rows=T.map((t,i)=>{const key=t.G+"-"+t.S+"-"+t.B;if(key!==prev){rank=i+1;prev=key;}const r=record(t.c,d);
-    return `<tr data-c="${esc(t.c)}" class="${t.c===country?"sel":""}" tabindex="0"><td class="rk">${rank}</td><td class="cn">${esc(cc(t.c))} · ${esc(t.c)}</td><td class="n m-g">${t.G}</td><td class="n m-s">${t.S}</td><td class="n m-b">${t.B}</td><td class="n">${t.G+t.S+t.B}</td><td class="n">${r.n}</td><td class="n">${r.w}–${r.l}</td></tr>`;}).join("");
+    return `<tr data-c="${esc(t.c)}" data-d="${esc(d||"")}" class="${t.c===country?"sel":""}" tabindex="0"><td class="rk">${rank}</td><td class="cn">${esc(cc(t.c))} · ${esc(t.c)}</td><td class="n m-g">${t.G}</td><td class="n m-s">${t.S}</td><td class="n m-b">${t.B}</td><td class="n">${t.G+t.S+t.B}</td><td class="n">${r.n}</td><td class="n">${r.w}–${r.l}</td></tr>`;}).join("");
   const tot=T.reduce((a,t)=>({G:a.G+t.G,S:a.S+t.S,B:a.B+t.B}),{G:0,S:0,B:0});
   const DB=FIGHTS.filter(f=>(!d||f.division===d)&&f.fighter_b&&!/Walkover|Exhibition/.test(f.round)),nc=new Set(FIGHTS.filter(f=>!d||f.division===d).map(f=>f.category)).size;
   return `<section class="cat"><h2>${d?esc(d):"All divisions"}<small>${DB.length} bouts · ${nc} categories · ${tot.G} gold · ${tot.S} silver · ${tot.B} bronze · ${T.length} countries</small></h2>
@@ -318,8 +325,8 @@ function how(f){const m=(f.win_method||"").toLowerCase(),v=(f.video_method||"").
 const real=f=>f.fighter_b&&f.winner&&!/Walkover|Exhibition/.test(f.round);
 function split(L,won){const o={chess:0,boxing:0,judges:0};for(const f of L){const h=how(f);if(h&&won(f))o[h]++;}return o;}
 const splitTxt=(o,verb)=>{const t=["chess","boxing","judges"].filter(k=>o[k]).map(k=>`${o[k]} by ${k==="judges"?"decision":k}`);return t.length?verb+" "+t.join(", "):"";};
-function renderCountries(){
-  const qq=q.toLowerCase(),P={};
+function profiles(){
+  const P={};
   for(const f of FIGHTS)for(const [n,c] of [[f.fighter_a,f.country_a],[f.fighter_b,f.country_b]]){if(!n)continue;
     const k=c+"|"+f.category+"|"+n;(P[k]||(P[k]={n,c,cat:f.category,div:f.division,L:[]})).L.push(f);}
   const M=medalists(),C={};
@@ -332,6 +339,29 @@ function renderCountries(){
     p.res=md?MLAB[md.kind]:L.every(f=>/Exhibition/.test(f.round))?"Exhibition":lost?"Out in "+(RNL[lost.round]||lost.round.toLowerCase()):"";
     p.last=L[L.length-1].fight_id;p.ord=md?"GSB".indexOf(md.kind):9-Math.max(...L.map(f=>+f.round_order||0));
     (C[p.c]||(C[p.c]=[])).push(p);}
+  return C;
+}
+function openCountry(c,d){
+  const C=profiles(),ps=(C[c]||[]).filter(p=>!d||p.div===d),s=document.getElementById("sheet");
+  const m=medalTable(d).find(t=>t.c===c)||{G:0,S:0,B:0},r=record(c,d);
+  const cats=[...new Set(ps.map(p=>p.cat))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const body=cats.map(cat=>{const L=ps.filter(p=>p.cat===cat).sort((a,b)=>a.ord-b.ord);
+    return `<div class="ct" style="margin-top:16px">${esc(cat)}</div>`+L.map(p=>{
+      const bouts=p.L.slice().sort((a,b)=>+a.round_order-+b.round_order).map(f=>{const op=f.fighter_a===p.n?f.fighter_b:f.fighter_a,won=f.winner===p.n;
+        const res=!f.winner?"?":!op?"Walkover":(won?"W":"L")+(shortMethod(f)!=="—"?" · "+shortMethod(f):"")+(roundNum(f)?" "+roundNum(f):"");
+        return `<button class="cb" data-open="${esc(f.fight_id)}" data-back="${esc(p.n)}"><i class="pz ${f.fighter_a===p.n?"w":"b"}"></i><span class="cr">${esc((RN[f.round]||f.round).replace(/s$/,""))}</span><span class="co">${op?"vs "+esc(op)+" <small>"+esc(cc(f.fighter_a===p.n?f.country_b:f.country_a))+"</small>":"no opponent"}</span><span class="cw ${won?"w":"l"}">${esc(res)}</span></button>`;}).join("");
+      return `<div class="cf"><div class="ch"><a href="#" data-f="${esc(p.n)}">${esc(p.n)}</a><span class="fr">${p.w}–${p.l}</span>${p.kind?`<span class="md m-${p.kind.toLowerCase()}">${p.res}</span>`:`<span class="fx">${esc(p.res)}</span>`}</div>${bouts}</div>`;}).join("");}).join("");
+  s.innerHTML=`<button class="close" id="close">Close</button>
+    <div class="eyebrow">${esc(d||"All divisions")}</div>
+    <h3>${esc(c)}</h3>
+    <div class="fstats"><div><b>${ps.length}</b><span>Fighters</span></div><div><b>${r.w}–${r.l}</b><span>Bouts W–L</span></div><div><b><span class="m-g">${m.G}</span> <span class="m-s">${m.S}</span> <span class="m-b">${m.B}</span></b><span>Gold · silver · bronze</span></div></div>
+    ${body||'<p class="empty">No fighters in this division.</p>'}`;
+  s.hidden=false;s.scrollTop=0;
+  document.getElementById("close").onclick=()=>{s.hidden=true;};
+  document.getElementById("close").focus();
+}
+function renderCountries(){
+  const qq=q.toLowerCase(),C=profiles();
   const T=medalTable(),key=c=>{const t=T.find(x=>x.c===c);return t?[t.G,t.S,t.B]:[0,0,0];};
   const cs=Object.keys(C).filter(c=>!country||c===country).filter(c=>!qq||c.toLowerCase().includes(qq)||C[c].some(p=>p.n.toLowerCase().includes(qq)))
     .sort((a,b)=>{const x=key(a),y=key(b);return y[0]-x[0]||y[1]-x[1]||y[2]-x[2]||C[b].length-C[a].length||a.localeCompare(b);});
@@ -358,7 +388,7 @@ function renderMedals(){
   const pick=country?M.filter(m=>m.country===country):[];
   const order={G:0,S:1,B:2},label={G:"Gold",S:"Silver",B:"Bronze"};
   const list=pick.sort((a,b)=>order[a.kind]-order[b.kind]||a.cat.localeCompare(b.cat)).map(m=>`<div><i class="m-${m.kind.toLowerCase()}">${label[m.kind]}</i><span>${esc(m.name)}<small>${esc(m.cat)}</small></span></div>`).join("");
-  document.getElementById("cats").innerHTML=(country?`<section class="cat"><h2>${esc(country)}<small>${pick.length} medal${pick.length===1?"":"s"}</small></h2><div class="mlist">${list||'<p class="empty">No medals.</p>'}</div></section>`:"")+[""].concat(DIVS).map(medalSection).join("")+`<section class="cat"><p class="note">Ranked by gold, then silver, then bronze. Gold and silver go to the finalists, bronze to both semi-final losers, and sole entrants get gold. The appeals committee gave a second silver in Men +100 (Feujio) and extra bronzes in Men -79 (Perevalov, Percoskie). Exhibition bouts don't count. Bouts and W–L count that division only, without walkovers and exhibitions; a bout between two fighters of the same country counts for both. Click a country to see its medallists and filter the brackets.</p></section>`;
+  document.getElementById("cats").innerHTML=(country?`<section class="cat"><h2>${esc(country)}<small>${pick.length} medal${pick.length===1?"":"s"}</small></h2><div class="mlist">${list||'<p class="empty">No medals.</p>'}</div></section>`:"")+[""].concat(DIVS).map(medalSection).join("")+`<section class="cat"><p class="note">Ranked by gold, then silver, then bronze. Gold and silver go to the finalists, bronze to both semi-final losers, and sole entrants get gold. The appeals committee gave a second silver in Men +100 (Feujio) and extra bronzes in Men -79 (Perevalov, Percoskie). Exhibition bouts don't count. Bouts and W–L count that division only, without walkovers and exhibitions; a bout between two fighters of the same country counts for both. Click a country to see its fighters and results in that division.</p></section>`;
 }
 
 function roundsHTML(f){
@@ -430,7 +460,7 @@ document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim(
   if(q){const ql=q.toLowerCase();const f=FIGHTS.find(x=>(x.fighter_a+" "+x.fighter_b).toLowerCase().includes(ql));
     if(f&&!FIGHTS.some(x=>x.division===div&&(x.fighter_a+" "+x.fighter_b).toLowerCase().includes(ql)))div=f.division;}
   render();});
-document.getElementById("cats").addEventListener("click",e=>{const tr=e.target.closest("tr[data-c]");if(tr){country=country===tr.dataset.c?"":tr.dataset.c;render();return;}const fr=e.target.closest(".frow");if(fr){openFighter(fr.dataset.f);return;}const b=e.target.closest(".bout");if(b)open(b.dataset.id);});
+document.getElementById("cats").addEventListener("click",e=>{const tr=e.target.closest("tr[data-c]");if(tr){country=tr.dataset.c;render();openCountry(tr.dataset.c,tr.dataset.d);return;}const fr=e.target.closest(".frow");if(fr){openFighter(fr.dataset.f);return;}const b=e.target.closest(".bout");if(b)open(b.dataset.id);});
 document.getElementById("sheet").addEventListener("click",e=>{const a=e.target.closest("[data-f]");if(a){e.preventDefault();openFighter(a.dataset.f);return;}const b=e.target.closest("[data-open]");if(b){e.preventDefault();open(b.dataset.open,b.dataset.back||"");}});
 document.getElementById("cats").addEventListener("keydown",e=>{const fr=e.target.closest(".frow");if(fr&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openFighter(fr.dataset.f);}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("sheet").hidden=true;});
