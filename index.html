@@ -147,10 +147,11 @@ function medalists(){
     else if(wo) out.push([c,wo.winner,"G"]);
     L.filter(f=>f.round==="Semi-final").forEach(f=>out.push([c,f.winner===f.fighter_a?f.fighter_b:f.fighter_a,"B"]));}
   const res=out.filter(m=>!MEDAL_FIX.drop.some(d=>d[0]===m[0]&&d[1]===m[1]&&d[2]===m[2])).concat(MEDAL_FIX.add);
-  return res.map(([c,n,k])=>({cat:c,name:n,kind:k,country:ctryOf(n)}));
+  const dv=c=>(FIGHTS.find(f=>f.category===c)||{}).division||"";
+  return res.map(([c,n,k])=>({cat:c,div:dv(c),name:n,kind:k,country:ctryOf(n)}));
 }
-function medalTable(){
-  const T={};for(const m of medalists()){const t=T[m.country]||(T[m.country]={c:m.country,G:0,S:0,B:0});t[m.kind]++;}
+function medalTable(d){
+  const T={};for(const m of medalists()){if(d&&m.div!==d)continue;const t=T[m.country]||(T[m.country]={c:m.country,G:0,S:0,B:0});t[m.kind]++;}
   return Object.values(T).sort((a,b)=>b.G-a.G||b.S-a.S||b.B-a.B||a.c.localeCompare(b.c));
 }
 const matchQ=f=>{const qq=q.toLowerCase();return !qq||f.fighter_a.toLowerCase().includes(qq)||(f.fighter_b||"").toLowerCase().includes(qq);};
@@ -263,8 +264,8 @@ function record(c,d){
   return {n:L.length,w,l};
 }
 function countrySummary(c,d){
-  const r=record(c,d),all=record(c);const m=medalTable().find(t=>t.c===c)||{G:0,S:0,B:0};
-  return `<div class="summary"><b>${esc(c)}</b><span>${esc(d)}: ${r.n} bouts, ${r.w} won, ${r.l} lost</span><span>All divisions: ${all.w}–${all.l}</span><span><span class="m-g">●</span> ${m.G} gold · <span class="m-s">●</span> ${m.S} silver · <span class="m-b">●</span> ${m.B} bronze</span></div>`;
+  const r=record(c,d),all=record(c),z={G:0,S:0,B:0};const m=medalTable(d).find(t=>t.c===c)||z,ma=medalTable().find(t=>t.c===c)||z;
+  return `<div class="summary"><b>${esc(c)}</b><span>${esc(d)}: ${r.n} bouts, ${r.w} won, ${r.l} lost</span><span>${esc(d)} medals: <span class="m-g">●</span> ${m.G} gold · <span class="m-s">●</span> ${m.S} silver · <span class="m-b">●</span> ${m.B} bronze</span><span>All divisions: ${all.w}–${all.l}, ${ma.G+ma.S+ma.B} medal${ma.G+ma.S+ma.B===1?"":"s"}</span></div>`;
 }
 function renderMedals(){
   const T=medalTable(),M=medalists();
