@@ -46,6 +46,8 @@ header #intro{grid-column:1/-1;color:var(--muted);margin:6px 0 0;max-width:70ch;
 .tabbar{position:sticky;top:0;z-index:30;background:var(--deep);border-bottom:3px solid var(--red);padding-top:env(safe-area-inset-top,0px)}
 .tabbar .wrap{display:flex}
 .tabbar button{flex:1;height:50px;font-family:var(--display);font-size:22px;letter-spacing:.06em;text-transform:uppercase;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-3px;color:var(--muted);cursor:pointer}
+.tabbar button{white-space:nowrap}
+@media (max-width:400px){.tabbar button{font-size:19px;letter-spacing:.03em}}
 .tabbar button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--gold)}
 /* filters */
 .bar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-block:14px 4px}
@@ -180,6 +182,11 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .rbr li .rk{display:inline-block;font-family:var(--cond);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;margin-right:6px;background:var(--ink);color:var(--bg)}
 .rbr li .rk.bx{background:var(--red);color:#fff}
 .empty{color:var(--muted);padding:24px 0}
+.facts{list-style:none;counter-reset:fx;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.facts li{counter-increment:fx;position:relative;background:var(--panel);border-top:4px solid var(--red);padding:12px 14px 12px 54px;min-width:0}
+.facts li::before{content:counter(fx);position:absolute;left:14px;top:8px;font-family:var(--display);font-size:34px;line-height:1;color:var(--red)}
+.facts b{display:block;font-family:var(--cond);font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;margin-bottom:4px}
+.facts span{font-size:14px;color:var(--ink);opacity:.9}
 /* countries */
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 @media (max-width:420px){.cgrid{grid-template-columns:1fr}}
@@ -476,6 +483,18 @@ function openCountry(c,d){
   document.getElementById("close").onclick=()=>{s.hidden=true;};
   document.getElementById("close").focus();
 }
+const FACTS=[
+ ["Russia almost never lost in the ring","La Russie n'a presque jamais perdu sur le ring","Of their 24 losses, 22 came on the board and only one by boxing (Nacak's TKO, Men -74 last 16). Russia also won the most bouts by boxing: 14.","Sur 24 défaites, 22 sur l'échiquier et une seule par la boxe (TKO de Nacak, 16e de finale -74). La Russie est aussi le pays qui a le plus gagné par la boxe : 14 fois."],
+ ["USA: all brains","USA : tout à la tête","All 10 American wins came on the chessboard, none in the ring. Six of their 10 losses were stoppages.","Les 10 victoires américaines ont toutes été obtenues sur l'échiquier, aucune sur le ring. Six de leurs 10 défaites sont des arrêts."],
+ ["India: all or nothing","Inde : tout ou rien","4 wins, all by chess. 4 losses, all by boxing.","4 victoires, toutes aux échecs. 4 défaites, toutes par la boxe."],
+ ["France 7 – Russia 5","France 7 – Russie 5","France won 7 of the 12 head-to-heads, every one on the board (mate or time). Two of Russia's 5 wins were TKOs, both by Faizulloev at -65.","La France a gagné 7 des 12 duels, tous sur l'échiquier (mat ou temps). Deux des 5 victoires russes sont des TKO, signés Faizulloev en -65."],
+ ["Chess decides","Les échecs décident","71 bouts were won on the board (41 mates, 22 on time, 8 resignations) against 34 in the ring.","71 combats gagnés sur l'échiquier (41 mats, 22 au temps, 8 abandons) contre 34 sur le ring."],
+ ["One judges' decision in 112 bouts","Une seule décision des juges en 112 combats","The all-French Women -59 final: a draw on the board, then Pionnier on the judges' cards after round 7.","La finale 100 % française Femmes -59 : nulle sur l'échiquier, puis victoire de Pionnier aux juges après le 7e round."],
+ ["Only 4 real KOs","Seulement 4 vrais KO","Kuadjovi (FRA, -92) scored two; Zhandaulet (-61) and Volkov (-74, knockout of the year) the others. The other 29 stoppages were TKOs.","Kuadjovi (FRA, -92) en a signé deux ; Zhandaulet (-61) et Volkov (-74, KO de l'année) les autres. Les 29 autres arrêts sont des TKO."],
+ ["Finals go long","Les finales durent","7-round finals ended in round 4.7 on average, against 2.9 for 5-round bouts. Only two reached round 7.","Les finales en 7 rounds se terminent en moyenne au round 4,7, contre 2,9 en 5 rounds. Seules deux ont atteint le 7e round."],
+ ["Over in round 1","Plié au 1er round","11 bouts ended in the first chess round (10 mates, 1 resignation). Three mates were delivered with a pawn: Marty, Righi and Madhavi.","11 combats se sont terminés au 1er round d'échecs (10 mats, 1 abandon). Trois mats ont été donnés avec un pion : Marty, Righi et Madhavi."],
+ ["White moves first, and wins a bit more","Les Blancs gagnent un peu plus","White won 59 of 112 bouts (53%) and 55% of the chess wins, but only 47% of the boxing wins.","Les Blancs gagnent 59 combats sur 112 (53 %) et 55 % des victoires aux échecs, mais seulement 47 % des victoires par la boxe."]];
+function factsHTML(){const fr=LANG==="fr";return `<section class="cat"><h2>${fr?"10 faits marquants":"10 standout facts"}</h2><ol class="facts">${FACTS.map(f=>`<li><b>${esc(fr?f[1]:f[0])}</b><span>${esc(fr?f[3]:f[2])}</span></li>`).join("")}</ol></section>`;}
 function renderCountries(){
   const qq=q.toLowerCase(),C=profiles();
   const T=medalTable(),key=c=>{const t=T.find(x=>x.c===c);return t?[t.G,t.S,t.B]:[0,0,0];};
@@ -499,7 +518,7 @@ function renderCountries(){
     const sc=k=>A.filter(f=>sub(f)===k).length,det=ks=>ks.map(k=>`${sc(k)} ${t(k).toLowerCase()}`).join(" · ");
     return `<tr><td class="cn">${esc(t(lab))}</td><td class="n">${n}</td><td class="n">${tt.chess} <small>${pc("chess")}</small><br><small>${det(["Mate","Time","Resign"])}</small></td><td class="n">${tt.boxing} <small>${pc("boxing")}</small><br><small>${det(["KO","TKO","Judges"])}</small></td><td class="n">${tt.appeal}</td><td class="n">${avg(rn(A))}</td></tr>`;}).join("");
   const hdr=`<div class="tw" style="margin-bottom:16px"><table class="medals stats"><thead><tr><th>${t("Format")}</th><th class="n">${t("Bouts")}</th><th class="n">${t("By chess")}</th><th class="n">${t("By boxing")}</th><th class="n">${t("Appeal")}</th><th class="n">${t("Avg finish")}</th></tr></thead><tbody>${srows}</tbody></table></div>`;
-  document.getElementById("cats").innerHTML=`<section class="cat"><h2>${t("Countries")}<small>${LANG==="fr"?cs.length+" pays":cs.length+" countr"+(cs.length===1?"y":"ies")} · ${t("ranked by medals")}</small></h2>${hdr}${cards?`<div class="cgrid">${cards}</div>`:'<p class="empty">'+t("No country matches. Clear the filters.")+'</p>'}<p class="note">${LANG==="fr"?"Les bilans excluent forfaits et exhibitions. Victoires aux échecs : mat, temps ou abandon. Victoires en boxe : KO, TKO (abandons et arrêts médicaux compris) ou décision des juges, qui départage un combat nul sur l'échiquier. Appel : résultats inversés par le jury d'appel. Fin moy. : round moyen de fin des combats. Cliquez sur un combattant pour voir tous ses combats.":"Records leave out walkovers and exhibitions. Chess wins are checkmate, time or resignation. Boxing wins are KO, TKO (incl. retirements and medical stoppages) or a judges’ decision, which settles a bout that ends drawn on the board. Appeal: results reversed by the appeals committee. Avg finish is the average round in which bouts ended. Click a fighter to see all their bouts."}</p></section>`;
+  document.getElementById("cats").innerHTML=factsHTML()+`<section class="cat"><h2>${t("Countries")}<small>${LANG==="fr"?cs.length+" pays":cs.length+" countr"+(cs.length===1?"y":"ies")} · ${t("ranked by medals")}</small></h2>${hdr}${cards?`<div class="cgrid">${cards}</div>`:'<p class="empty">'+t("No country matches. Clear the filters.")+'</p>'}<p class="note">${LANG==="fr"?"Les bilans excluent forfaits et exhibitions. Victoires aux échecs : mat, temps ou abandon. Victoires en boxe : KO, TKO (abandons et arrêts médicaux compris) ou décision des juges, qui départage un combat nul sur l'échiquier. Appel : résultats inversés par le jury d'appel. Fin moy. : round moyen de fin des combats. Cliquez sur un combattant pour voir tous ses combats.":"Records leave out walkovers and exhibitions. Chess wins are checkmate, time or resignation. Boxing wins are KO, TKO (incl. retirements and medical stoppages) or a judges’ decision, which settles a bout that ends drawn on the board. Appeal: results reversed by the appeals committee. Avg finish is the average round in which bouts ended. Click a fighter to see all their bouts."}</p></section>`;
 }
 function renderMedals(){
   const M=medalists();
@@ -580,7 +599,7 @@ function applyLang(){
   document.getElementById("intro").textContent=LANG==="fr"?"Tous les combats des Mondiaux, du 17 au 21 novembre. Touchez un combat pour voir comment il s'est terminé, le round par round et le moment dans le stream.":"Every bout of the Worlds, 17–21 November. Tap a bout for how it ended, round by round, and the moment on the stream."
   document.title=LANG==="fr"?"Tableaux Istanbul 2026":"Istanbul 2026 Brackets";
   document.getElementById("tabs").innerHTML=DIVS.map(d=>`<button data-d="${d}">${t(d)}</button>`).join("");
-  const NV=LANG==="fr"?{fights:"Combats",Medals:"Médailles",Countries:"Nations"}:{fights:"Fights",Medals:"Medals",Countries:"Nations"};
+  const NV=LANG==="fr"?{fights:"Combats",Medals:"Médailles",Countries:"+ de stats"}:{fights:"Fights",Medals:"Medals",Countries:"More stats"};
   document.querySelectorAll("#nav button").forEach(b=>b.textContent=NV[b.dataset.v]);
   document.getElementById("eyebrow").textContent=LANG==="fr"?"8e Championnats du monde WCBO de chessboxing":"8th WCBO Chessboxing World Championships";
   document.getElementById("q").placeholder=t("Find a fighter…");
