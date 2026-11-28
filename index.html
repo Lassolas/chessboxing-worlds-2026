@@ -301,10 +301,11 @@ function medalSection(d){
   const T=medalTable(d);
   let rank=0,prev=null;
   const rows=T.map((t,i)=>{const key=t.G+"-"+t.S+"-"+t.B;if(key!==prev){rank=i+1;prev=key;}const r=record(t.c,d);
-    return `<tr data-c="${esc(t.c)}" class="${t.c===country?"sel":""}" tabindex="0"><td class="rk">${rank}</td><td class="cn">${esc(cc(t.c))} · ${esc(t.c)}</td><td class="n m-g">${t.G}</td><td class="n m-s">${t.S}</td><td class="n m-b">${t.B}</td><td class="n">${t.G+t.S+t.B}</td><td class="n">${r.w}–${r.l}</td></tr>`;}).join("");
+    return `<tr data-c="${esc(t.c)}" class="${t.c===country?"sel":""}" tabindex="0"><td class="rk">${rank}</td><td class="cn">${esc(cc(t.c))} · ${esc(t.c)}</td><td class="n m-g">${t.G}</td><td class="n m-s">${t.S}</td><td class="n m-b">${t.B}</td><td class="n">${t.G+t.S+t.B}</td><td class="n">${r.n}</td><td class="n">${r.w}–${r.l}</td></tr>`;}).join("");
   const tot=T.reduce((a,t)=>({G:a.G+t.G,S:a.S+t.S,B:a.B+t.B}),{G:0,S:0,B:0});
-  return `<section class="cat"><h2>${d?esc(d):"All divisions"}<small>${tot.G} gold · ${tot.S} silver · ${tot.B} bronze · ${T.length} countries</small></h2>
-    <div class="tw"><table class="medals"><thead><tr><th>#</th><th>Country</th><th class="n">Gold</th><th class="n">Silver</th><th class="n">Bronze</th><th class="n">Total</th><th class="n">Bouts W–L</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  const DB=FIGHTS.filter(f=>(!d||f.division===d)&&f.fighter_b&&!/Walkover|Exhibition/.test(f.round)),nc=new Set(FIGHTS.filter(f=>!d||f.division===d).map(f=>f.category)).size;
+  return `<section class="cat"><h2>${d?esc(d):"All divisions"}<small>${DB.length} bouts · ${nc} categories · ${tot.G} gold · ${tot.S} silver · ${tot.B} bronze · ${T.length} countries</small></h2>
+    <div class="tw"><table class="medals"><thead><tr><th>#</th><th>Country</th><th class="n">Gold</th><th class="n">Silver</th><th class="n">Bronze</th><th class="n">Total</th><th class="n">Bouts</th><th class="n">W–L</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 const RNL={"Qualifier (last 16)":"last 16","Quarter-final":"quarter-final","Semi-final":"semi-final","Final":"final"};
 function how(f){const m=(f.win_method||"").toLowerCase(),v=(f.video_method||"").toLowerCase();
@@ -356,7 +357,7 @@ function renderMedals(){
   const pick=country?M.filter(m=>m.country===country):[];
   const order={G:0,S:1,B:2},label={G:"Gold",S:"Silver",B:"Bronze"};
   const list=pick.sort((a,b)=>order[a.kind]-order[b.kind]||a.cat.localeCompare(b.cat)).map(m=>`<div><i class="m-${m.kind.toLowerCase()}">${label[m.kind]}</i><span>${esc(m.name)}<small>${esc(m.cat)}</small></span></div>`).join("");
-  document.getElementById("cats").innerHTML=(country?`<section class="cat"><h2>${esc(country)}<small>${pick.length} medal${pick.length===1?"":"s"}</small></h2><div class="mlist">${list||'<p class="empty">No medals.</p>'}</div></section>`:"")+[""].concat(DIVS).map(medalSection).join("")+`<section class="cat"><p class="note">Ranked by gold, then silver, then bronze. Gold and silver go to the finalists, bronze to both semi-final losers, and sole entrants get gold. The appeals committee gave a second silver in Men +100 (Feujio) and extra bronzes in Men -79 (Perevalov, Percoskie). Exhibition bouts don't count. Bouts W–L counts that division only. Click a country to see its medallists and filter the brackets.</p></section>`;
+  document.getElementById("cats").innerHTML=(country?`<section class="cat"><h2>${esc(country)}<small>${pick.length} medal${pick.length===1?"":"s"}</small></h2><div class="mlist">${list||'<p class="empty">No medals.</p>'}</div></section>`:"")+[""].concat(DIVS).map(medalSection).join("")+`<section class="cat"><p class="note">Ranked by gold, then silver, then bronze. Gold and silver go to the finalists, bronze to both semi-final losers, and sole entrants get gold. The appeals committee gave a second silver in Men +100 (Feujio) and extra bronzes in Men -79 (Perevalov, Percoskie). Exhibition bouts don't count. Bouts and W–L count that division only, without walkovers and exhibitions; a bout between two fighters of the same country counts for both. Click a country to see its medallists and filter the brackets.</p></section>`;
 }
 
 function roundsHTML(f){
