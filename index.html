@@ -99,6 +99,12 @@ dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06
 dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .ts{font-family:var(--mono);font-size:13px}
 .yt{display:inline-block;margin-top:16px;color:var(--accent);font-weight:600;text-decoration:none;border:1px solid var(--accent);padding:6px 12px;border-radius:4px}
+.rbr{margin:18px 0 6px}
+.rbr h4{font-family:var(--display);font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.rbr ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.rbr li{position:relative;padding:0 0 10px 14px;font-size:13px}
+.rbr li .rk{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:3px;margin-right:6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.rbr li .rk.bx{color:var(--accent);border-color:var(--accent)}
 .empty{color:var(--muted);padding:24px 0}
 @media (prefers-reduced-motion:no-preference){.bout{transition:opacity .15s,border-color .15s}}
 </style>
@@ -275,6 +281,15 @@ function renderMedals(){
     ${country?`<h2 style="margin-top:20px">${esc(country)}<small>${pick.length} medal${pick.length===1?"":"s"}</small></h2><div class="mlist">${list||'<p class="empty">No medals.</p>'}</div>`:""}</section>`;
 }
 
+function roundsHTML(f){
+  const r=f.rounds; if(!r||!r.length) return "";
+  const li=r.map(t=>{const m=t.match(/^(R\d+)\s+(chess|boxing)([^:]*):\s*(.*)$/i);
+    if(!m) return `<li>${esc(t)}</li>`;
+    const bx=m[2].toLowerCase()==="boxing";
+    return `<li><span class="rk${bx?" bx":""}">${esc(m[1])} ${bx?"Boxing":"Chess"}</span>${m[3].trim()?`<span style="color:var(--muted)">${esc(m[3].trim())}</span> `:""}${esc(m[4])}</li>`;}).join("");
+  return `<section class="rbr"><h4>Round by round</h4><ol>${li}</ol></section>`;
+}
+
 function open(id){
   const f=FIGHTS.find(x=>x.fight_id===id); if(!f)return;
   const s=document.getElementById("sheet");
@@ -296,6 +311,7 @@ function open(id){
     <div class="verdict"><b>${esc(f.winner||"Unknown")}</b><span>${esc(shortMethod(f))}${roundNum(f)?" · "+roundNum(f):""}</span></div>
     ${flagged(f)?`<div class="flag">${esc(f.video_check)}</div>`:""}
     ${f.video_comment?`<p style="margin:0 0 16px">${esc(f.video_comment)}</p>`:""}
+    ${roundsHTML(f)}
     <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
     ${yt?`<a class="yt" href="${yt}" target="_blank" rel="noopener">Watch on YouTube at ${esc(f.video_start)}</a>`:""}`;
   s.hidden=false;
