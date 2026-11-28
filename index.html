@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Every bout of the 8th Chessboxing World Championship (WCBO, Istanbul, November 2026) as brackets, with method, round, stoppages and stream timestamps.">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}*,*::before,*::after{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Istanbul 2026 Brackets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: fight-night programme. Division tabs, then one horizontal bracket per weight class; click a bout for the full card in a side sheet. */
+:root{
+  --bg:#f3f2ef; --panel:#ffffff; --ink:#17181b; --muted:#6b6d73; --line:#d5d3cd;
+  --accent:#c8202f; --accent-soft:#f6dfe1; --win:#17181b; --warn:#b26a00; --warn-soft:#fbecd2;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121315; --panel:#1c1d21; --ink:#ecebe7; --muted:#9a9ca3; --line:#33353b;
+  --accent:#ff5a63; --accent-soft:#3a1d21; --win:#ffffff; --warn:#f0b04a; --warn-soft:#3a2c14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121315; --panel:#1c1d21; --ink:#ecebe7; --muted:#9a9ca3; --line:#33353b;
+  --accent:#ff5a63; --accent-soft:#3a1d21; --win:#ffffff; --warn:#f0b04a; --warn-soft:#3a2c14; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px;max-width:1400px;margin:0 auto}
+header h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5vw,46px);letter-spacing:.01em;line-height:1;margin:0;text-transform:uppercase;text-wrap:balance}
+header h1 span{color:var(--accent)}
+header p{color:var(--muted);margin:8px 0 0;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0 8px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font-family:var(--display);font-size:18px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 14px;border-radius:4px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.bout:focus-visible,#q:focus-visible,.close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#q{flex:1 1 220px;max-width:320px;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-bottom:8px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+section.cat{margin-top:28px}
+section.cat h2{font-family:var(--display);font-weight:700;font-size:26px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 4px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+section.cat h2 small{font-family:var(--body);font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)}
+.scroller{overflow-x:auto;padding-bottom:8px}
+.board{position:relative}
+.board svg{position:absolute;inset:0;pointer-events:none}
+.board svg path{fill:none;stroke:var(--line);stroke-width:1.5}
+.board svg path.hot{stroke:var(--accent);stroke-width:2}
+.colhead{position:absolute;top:0;font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bout{position:absolute;width:224px;background:var(--panel);border:1px solid var(--line);border-radius:5px;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0;overflow:hidden}
+.bout:hover{border-color:var(--muted)}
+.bout.hot{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bout.dim{opacity:.35}
+.row{display:flex;align-items:center;gap:6px;padding:4px 8px;min-height:22px}
+.row+.row{border-top:1px solid var(--line)}
+.row .ctry{font-family:var(--mono);font-size:10px;color:var(--muted);width:28px;flex:none}
+.row .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}
+.row.w .nm{color:var(--win);font-weight:600}
+.row.w::after{content:"";width:0;height:0;border-left:6px solid var(--accent);border-top:4px solid transparent;border-bottom:4px solid transparent}
+.row.me .nm{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.foot{display:flex;justify-content:space-between;gap:6px;padding:3px 8px;background:var(--bg);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.foot .m{font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;font-family:var(--display);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.d-video{background:var(--accent)} .d-flag{background:var(--warn)} .d-none{background:var(--line)}
+.solo{display:flex;gap:12px;flex-wrap:wrap}
+.solo .bout{position:relative}
+/* sheet */
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:20;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) 20px;box-shadow:-12px 0 30px rgba(0,0,0,.12)}
+.sheet .close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:4px 10px;cursor:pointer;font:inherit}
+.sheet .eyebrow{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em}
+.sheet h3{font-family:var(--display);font-size:30px;font-weight:700;text-transform:uppercase;line-height:1.05;margin:6px 0 4px;text-wrap:balance}
+.sheet h3 .vs{color:var(--accent);font-size:20px;padding:0 4px}
+.verdict{display:flex;gap:10px;align-items:center;background:var(--accent-soft);border-radius:5px;padding:10px 12px;margin:14px 0}
+.verdict b{font-family:var(--display);font-size:20px;text-transform:uppercase;letter-spacing:.02em}
+.flag{background:var(--warn-soft);border-radius:5px;padding:8px 12px;font-size:13px;margin:0 0 12px}
+dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0}
+dt{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.ts{font-family:var(--mono);font-size:13px}
+.yt{display:inline-block;margin-top:16px;color:var(--accent);font-weight:600;text-decoration:none;border:1px solid var(--accent);padding:6px 12px;border-radius:4px}
+.empty{color:var(--muted);padding:24px 0}
+@media (prefers-reduced-motion:no-preference){.bout{transition:opacity .15s,border-color .15s}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>WCBO Istanbul <span>2026</span> brackets</h1>
+    <p>Every bout from the 8th Chessboxing World Championship, 17–21 November. Click a bout for how it ended, the round, stoppages and the moment on the stream.</p>
+  </header>
+  <div class="bar">
+    <div class="tabs" id="tabs" role="group" aria-label="Division"></div>
+    <input id="q" type="search" placeholder="Find a fighter…" aria-label="Find a fighter">
+  </div>
+  <div class="legend">
+    <span><i class="d-video"></i>Seen on stream</span>
+    <span><i class="d-flag"></i>Stream differs from the list</span>
+    <span><i class="d-none"></i>No video yet</span>
+    <span>▸ winner</span>
+  </div>
+  <div id="cats"><p class="empty">Loading bouts…</p></div>
+</div>
+<aside class="sheet" id="sheet" hidden aria-live="polite"></aside>
+
+<script>
+const CW=224, GAP=44, ROWH=84, HEAD=26;
+const DIVS=["Men","Women","Masters","Juniors"];
+let FIGHTS=[], div="Men", q="";
+try{ div=localStorage.getItem("wcbo-div")||"Men"; }catch(e){}
+if(!DIVS.includes(div)) div="Men";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CC={"France":"FRA","USA":"USA","Russia":"RUS","Germany":"GER","Türkiye":"TUR","Canada":"CAN","Switzerland":"SUI","Czech Republic":"CZE","Iran":"IRI","India":"IND","Kazakhstan":"KAZ","Kyrgyzstan":"KGZ","Georgia":"GEO","Italy":"ITA","Slovenia":"SLO","Lebanon":"LBN","Ukraine":"UKR","United Kingdom":"GBR","England":"ENG","Netherlands":"NED","Spain":"ESP","Poland":"POL","Finland":"FIN","Mongolia":"MGL","China":"CHN","Bulgaria":"BUL"};
+const cc=c=>c?(CC[c]||c.slice(0,3).toUpperCase()):"";
+const RN={"Qualifier (last 16)":"Last 16","Quarter-final":"Quarter-finals","Semi-final":"Semi-finals","Final":"Final"};
+function flagged(f){const c=(f.video_check||"");return /^NO|CONFLICT|differs/i.test(c);}
+function status(f){return !f.video_id?"none":flagged(f)?"flag":"video";}
+function shortMethod(f){
+  const m=(f.win_method||f.video_method||"").toLowerCase();
+  if(!m) return "—";
+  if(m.startsWith("appeal")) return "Appeal";
+  if(m.includes("walkover")) return "Walkover";
+  if(m.includes("resign")) return "Resign";
+  if(m.includes("time")) return "Time";
+  if(m.includes("checkmate")) return "Mate";
+  if(m.includes("tko")) return "TKO";
+  if(m.includes("ko")) return "KO";
+  if(m.includes("point")) return "Points";
+  return (f.win_method||f.video_method).split(/[ (]/)[0];
+}
+function roundNum(f){const m=(f.video_round||"").match(/^\d+/);return m?"R"+m[0]:"";}
+function secs(t){if(!t)return 0;const p=t.split(":").map(Number);if(p.some(isNaN))return 0;return p.reduce((a,b)=>a*60+b,0);}
+
+function layout(list){
+  const bracket=list.filter(f=>!/Walkover|Exhibition/.test(f.round));
+  const solo=list.filter(f=>/Walkover|Exhibition/.test(f.round));
+  if(!bracket.length) return {solo,nodes:[],cols:[],h:0,w:0};
+  const ros=[...new Set(bracket.map(f=>+f.round_order))].sort((a,b)=>a-b);
+  const col=f=>ros.indexOf(+f.round_order);
+  const maxRo=ros[ros.length-1];
+  const roots=bracket.filter(f=>+f.round_order===maxRo);
+  let slot=0; const used=new Set(); const pos=new Map(); const edges=[];
+  function feeder(name,ro){
+    let best=null;
+    for(const g of bracket){ if(used.has(g)||+g.round_order>=ro||g.winner!==name)continue;
+      if(!best||+g.round_order>+best.round_order)best=g; }
+    return best;
+  }
+  function lay(f){
+    used.add(f);
+    const kids=[feeder(f.fighter_a,+f.round_order),feeder(f.fighter_b,+f.round_order)].filter(Boolean);
+    kids.forEach(k=>used.add(k));
+    const ys=kids.map(k=>{lay(k);edges.push([k,f]);return pos.get(k).y;});
+    const y=ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:slot++;
+    pos.set(f,{x:col(f),y});
+  }
+  roots.forEach(lay);
+  bracket.filter(f=>!used.has(f)).forEach(lay); // anything not reached by a tree
+  const nodes=[...pos.entries()].map(([f,p])=>({f,...p}));
+  const minY=Math.min(...nodes.map(n=>n.y));
+  nodes.forEach(n=>n.y-=minY);
+  const rows=Math.max(...nodes.map(n=>n.y))+1;
+  return {solo,nodes,edges,cols:ros.map(r=>bracket.find(f=>+f.round_order===r).round),h:HEAD+rows*ROWH,w:ros.length*(CW+GAP)-GAP,pos};
+}
+
+function boutHTML(f,abs){
+  const qq=q.toLowerCase();
+  const hit=qq&&(f.fighter_a.toLowerCase().includes(qq)||(f.fighter_b||"").toLowerCase().includes(qq));
+  const cls=["bout",hit?"hot":"",qq&&!hit?"dim":""].join(" ");
+  const row=(n,c)=>{if(!n&&f.round.startsWith("Walkover"))return `<div class="row"><span class="ctry"></span><span class="nm">no opponent</span></div>`;
+    const me=qq&&n.toLowerCase().includes(qq);
+    return `<div class="row${f.winner===n?" w":""}${me?" me":""}"><span class="ctry">${esc(cc(c))}</span><span class="nm" title="${esc(n)}">${esc(n)}</span></div>`;};
+  return `<button class="${cls}" data-id="${f.fight_id}" style="${abs}" aria-label="${esc(f.fighter_a)} versus ${esc(f.fighter_b||"no opponent")}, ${esc(f.round)}">
+    ${row(f.fighter_a,f.country_a)}${row(f.fighter_b,f.country_b)}
+    <div class="foot"><span class="m">${esc(shortMethod(f))} ${esc(roundNum(f))}</span><span style="display:flex;gap:6px;align-items:center">${esc(f.session.replace(" afternoon"," PM").replace(" morning"," AM").replace("Gala night","Gala"))}<i class="dot d-${status(f)}"></i></span></div>
+  </button>`;
+}
+
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===div));
+  const cats=[...new Set(FIGHTS.filter(f=>f.division===div).map(f=>f.category))]
+    .sort((a,b)=>{const n=s=>{const m=s.match(/([+-])(\d+)/);return m?(+m[2])+(m[1]==="+"?1000:0):0};return n(a)-n(b);});
+  const qq=q.toLowerCase();
+  let html="";
+  for(const c of cats){
+    const list=FIGHTS.filter(f=>f.category===c);
+    if(qq&&!list.some(f=>(f.fighter_a+" "+f.fighter_b).toLowerCase().includes(qq)))continue;
+    const L=layout(list);
+    const fin=list.find(f=>f.round==="Final");
+    const champ=fin?.winner||list.find(f=>f.round.startsWith("Walkover"))?.winner||"";
+    let inner="";
+    if(L.nodes.length){
+      const X=n=>n.x*(CW+GAP), Y=n=>HEAD+n.y*ROWH;
+      const paths=L.edges.map(([k,f])=>{const a=L.pos.get(k),b=L.pos.get(f);
+        const x1=a.x*(CW+GAP)+CW,y1=HEAD+a.y*ROWH+32,x2=b.x*(CW+GAP),y2=HEAD+b.y*ROWH+32,mx=x1+GAP/2;
+        const hot=qq&&k.winner.toLowerCase().includes(qq);
+        return `<path class="${hot?"hot":""}" d="M${x1} ${y1}H${mx}V${y2}H${x2}"/>`;}).join("");
+      const heads=L.cols.map((r,i)=>`<div class="colhead" style="left:${i*(CW+GAP)}px">${esc(RN[r]||r)}</div>`).join("");
+      const bouts=L.nodes.map(n=>boutHTML(n.f,`left:${X(n)}px;top:${Y(n)}px`)).join("");
+      inner+=`<div class="scroller"><div class="board" style="width:${L.w}px;height:${L.h}px"><svg width="${L.w}" height="${L.h}" aria-hidden="true">${paths}</svg>${heads}${bouts}</div></div>`;
+    }
+    if(L.solo.length) inner+=`<div class="solo">${L.solo.map(f=>boutHTML(f,"")).join("")}</div>`;
+    html+=`<section class="cat"><h2>${esc(c)}${champ?`<small>Gold: ${esc(champ)}</small>`:""}</h2>${inner}</section>`;
+  }
+  document.getElementById("cats").innerHTML=html||`<p class="empty">No fighter in ${esc(div)} matches “${esc(q)}”. Try another division or clear the search.</p>`;
+}
+
+function open(id){
+  const f=FIGHTS.find(x=>x.fight_id===id); if(!f)return;
+  const s=document.getElementById("sheet");
+  const yt=f.video_id?`https://www.youtube.com/watch?v=${encodeURIComponent(f.video_id)}&t=${secs(f.video_start)}s`:"";
+  const rows=[
+    ["Method (list)",esc(f.win_method||"—")],
+    ["On stream",esc(f.video_method||"—")],
+    ["Ended in",esc(f.video_round||"—")],
+    ["Stoppages",esc(f.video_stoppages||"—")],
+    ["Video",f.video_id?`<span class="ts">${esc(f.video_start)} → ${esc(f.video_end)}</span><br><span class="ts" style="color:var(--muted)">${esc(f.video_id)}</span>`:"No video yet"],
+    ["Scheduled",esc(`${f.date} · ${f.session} · ${f.scheduled_time}`)],
+    ["Result from",esc(f.result_source||"—")],
+  ];
+  if(f.notes) rows.push(["Notes",esc(f.notes)]);
+  s.innerHTML=`<button class="close" id="close">Close</button>
+    <div class="eyebrow">${esc(f.fight_id)} · ${esc(f.category)} · ${esc(f.round)}</div>
+    <h3>${esc(f.fighter_a)} <span class="vs">vs</span> ${esc(f.fighter_b||"no opponent")}</h3>
+    <div style="color:var(--muted);font-size:13px">${esc(f.country_a)}${f.country_b?" · "+esc(f.country_b):""}</div>
+    <div class="verdict"><b>${esc(f.winner||"Unknown")}</b><span>${esc(shortMethod(f))}${roundNum(f)?" · "+roundNum(f):""}</span></div>
+    ${flagged(f)?`<div class="flag">${esc(f.video_check)}</div>`:""}
+    ${f.video_comment?`<p style="margin:0 0 16px">${esc(f.video_comment)}</p>`:""}
+    <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    ${yt?`<a class="yt" href="${yt}" target="_blank" rel="noopener">Watch on YouTube at ${esc(f.video_start)}</a>`:""}`;
+  s.hidden=false;
+  document.getElementById("close").onclick=()=>{s.hidden=true;};
+  document.getElementById("close").focus();
+}
+
+document.getElementById("tabs").innerHTML=DIVS.map(d=>`<button data-d="${d}">${d}</button>`).join("");
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;div=b.dataset.d;try{localStorage.setItem("wcbo-div",div)}catch(err){}render();});
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim();
+  if(q){const ql=q.toLowerCase();const f=FIGHTS.find(x=>(x.fighter_a+" "+x.fighter_b).toLowerCase().includes(ql));
+    if(f&&!FIGHTS.some(x=>x.division===div&&(x.fighter_a+" "+x.fighter_b).toLowerCase().includes(ql)))div=f.division;}
+  render();});
+document.getElementById("cats").addEventListener("click",e=>{const b=e.target.closest(".bout");if(b)open(b.dataset.id);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("sheet").hidden=true;});
+
+fetch("fights.json").then(r=>r.json()).then(d=>{FIGHTS=d;render();})
+  .catch(()=>{document.getElementById("cats").innerHTML='<p class="empty">The bout data did not load. Reload the page to try again.</p>';});
+</script>
+</body>
+</html>
