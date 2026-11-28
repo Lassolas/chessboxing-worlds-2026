@@ -164,6 +164,7 @@ section.cat h2 small{font-family:var(--cond);font-size:15px;font-weight:600;text
 .verdict>*{transform:skewX(6deg)}
 .verdict b{font-family:var(--display);font-weight:400;font-size:28px;text-transform:uppercase;letter-spacing:.02em}
 .verdict span{font-family:var(--cond);font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+.award{display:grid;gap:2px;background:var(--deep);border-left:4px solid var(--gold);padding:8px 12px;margin:10px 0}.award b{font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:.04em;color:var(--gold);text-transform:uppercase}.award span{font-size:14px;color:var(--ink)}
 .flag{background:var(--warn-soft);padding:8px 12px;font-size:14px;margin:0 0 12px}
 dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0}
 dt{color:var(--accent);font-family:var(--cond);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;padding-top:2px}
@@ -224,6 +225,13 @@ const slug=c=>"cat-"+c.replace(/[^a-z0-9]+/gi,"-");
 // Medal rules: gold = final winner (or sole entrant), silver = final loser, bronze = both semi-final losers.
 // Appeals changed a few: Men +100 gave Feujio a second silver; Men -79 gave Perevalov and Percoskie extra bronzes.
 const MEDAL_FIX={add:[["Men +100","Jerome Feujio","S"],["Men -79","Arsenii Perevalov","B"],["Men -79","Zachary Percoskie","B"]],drop:[["Men +100","Jerome Feujio","B"]]};
+// Special awards announced at the closing ceremony (stream fBci0Eh_xBY, 5:12–5:18).
+const AWARDS=[
+ {n:["Gonbare Madhavi"],id:"WC26-078",en:"Most beautiful checkmate",fr:"Plus bel échec et mat",why_en:"Mate with a pawn against Sümeyye Uzun",why_fr:"Mat avec un pion contre Sümeyye Uzun"},
+ {n:["Volkov Maxime"],id:"WC26-040",en:"Knockout of the year (men)",fr:"KO de l'année (hommes)",why_en:"One-hook KO of Arslan Otchy in the semi-final",why_fr:"KO d'un seul crochet contre Arslan Otchy en demi-finale"},
+ {n:["Rozec Mialy","Sofia Argandeikina"],id:"WC26-081",en:"Fight of the year (women)",fr:"Combat de l'année (femmes)",why_en:"Women -59 semi-final",why_fr:"Demi-finale femmes -59"}];
+const awardsOf=n=>AWARDS.filter(a=>a.n.includes(n));
+const awardHTML=a=>`<div class="award"><b>★ ${esc(LANG==="fr"?a.fr:a.en)}</b><span>${esc(LANG==="fr"?a.why_fr:a.why_en)}</span></div>`;
 function ctryOf(name){for(const f of FIGHTS){if(f.fighter_a===name)return f.country_a;if(f.fighter_b===name)return f.country_b;}return "";}
 function medalists(){
   const out=[];const cats=[...new Set(FIGHTS.map(f=>f.category))];
@@ -523,6 +531,7 @@ function openFighter(n){
   s.innerHTML=`<button class="close" id="close">${t("Close")}</button>
     <div class="eyebrow">${esc(ctyL(c))} · ${esc([...new Set(L.map(f=>catL(f.category)))].join(", "))}</div>
     <h3>${esc(n)}</h3>
+    ${awardsOf(n).map(awardHTML).join("")}
     ${md.length?`<div style="margin-top:6px">${md.map(m=>`<span class="md m-${m.kind.toLowerCase()}">${MLAB[m.kind]} · ${esc(catL(m.cat))}</span>`).join(" ")}</div>`:""}
     <div class="fstats"><div><b>${w}–${l}</b><span>${t("Record")}</span></div><div><b>${split(R,f=>f.winner===n).chess}</b><span>${t("Wins by chess")}</span></div><div><b>${split(R,f=>f.winner===n).boxing}</b><span>${t("Wins by boxing")}</span></div></div>
     ${bw||bl?`<p style="margin:0;color:var(--muted);font-size:13px">${esc([bw,bl].filter(Boolean).join(" · "))}</p>`:""}
@@ -550,6 +559,7 @@ function open(id,back){
     <h3><a href="#" class="fl" data-f="${esc(f.fighter_a)}">${esc(f.fighter_a)}</a> <span class="vs">vs</span> ${f.fighter_b?`<a href="#" class="fl" data-f="${esc(f.fighter_b)}">${esc(f.fighter_b)}</a>`:t("no opponent")}</h3>
     <div style="color:var(--muted);font-size:13px">${esc(ctyL(f.country_a))}${f.country_b?" · "+esc(ctyL(f.country_b)):""}</div>
     <div class="verdict"><b>${esc(f.winner||t("Unknown"))}</b><span>${esc(shortMethod(f))}${roundNum(f)?" · "+roundNum(f):""}</span></div>
+    ${AWARDS.filter(a=>a.id===f.fight_id).map(awardHTML).join("")}
     ${flagged(f)?`<div class="flag">${esc(f.video_check)}</div>`:""}
     ${tx(f,"video_comment")?`<p style="margin:0 0 16px">${esc(tx(f,"video_comment"))}</p>`:""}
     ${roundsHTML(f)}
