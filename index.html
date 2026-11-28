@@ -8,6 +8,7 @@
 <title>Istanbul 2026 Brackets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap&text=%F0%9F%87%AB%F0%9F%87%B7%F0%9F%87%BA%F0%9F%87%B8%F0%9F%87%B7%F0%9F%87%BA%F0%9F%87%A9%F0%9F%87%AA%F0%9F%87%B9%F0%9F%87%B7%F0%9F%87%A8%F0%9F%87%A6%F0%9F%87%A8%F0%9F%87%AD%F0%9F%87%A8%F0%9F%87%BF%F0%9F%87%AE%F0%9F%87%B7%F0%9F%87%AE%F0%9F%87%B3%F0%9F%87%B0%F0%9F%87%BF%F0%9F%87%B0%F0%9F%87%AC%F0%9F%87%AC%F0%9F%87%AA%F0%9F%87%AE%F0%9F%87%B9%F0%9F%87%B8%F0%9F%87%AE%F0%9F%87%B1%F0%9F%87%A7%F0%9F%87%BA%F0%9F%87%A6%F0%9F%87%AC%F0%9F%87%A7%F0%9F%87%B3%F0%9F%87%B1%F0%9F%87%AA%F0%9F%87%B8%F0%9F%87%B5%F0%9F%87%B1%F0%9F%87%AB%F0%9F%87%AE%F0%9F%87%B2%F0%9F%87%B3%F0%9F%87%A8%F0%9F%87%B3%F0%9F%87%A7%F0%9F%87%AC%F0%9F%8F%B4%F3%A0%81%A7%F3%A0%81%A2%F3%A0%81%A5%F3%A0%81%AE%F3%A0%81%A7%F3%A0%81%BF">
 <style>
 /* Layout: fight-night poster in the Istanbul 2026 team palette (navy, coral, cream). Poster header, sticky nav (Fights / Medals / Nations), division chips + search, then per weight class a bracket (desktop) or round-by-round cards (phone). Tap anything for a side / bottom sheet. */
 :root{
@@ -76,6 +77,7 @@ section.cat h2 small{font-family:var(--cond);font-size:15px;font-weight:600;text
 .m-g{color:var(--gold)}.m-s{color:var(--silver)}.m-b{color:var(--bronze)}
 /* medal tables */
 .tw{overflow-x:auto}
+.cflag{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400;letter-spacing:0;text-transform:none;font-style:normal}
 .medals{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--panel)}
 .medals th,.medals td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 .medals th{font-family:var(--cond);font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;background:var(--deep)}
@@ -109,7 +111,7 @@ section.cat h2 small{font-family:var(--cond);font-size:15px;font-weight:600;text
 .row+.row{border-top:1px solid var(--line)}
 .row.w{background:linear-gradient(90deg,rgba(221,113,96,.32),transparent 85%)}
 .pz{flex:none;width:10px;height:10px;border-radius:2px;border:1px solid #8b90a0;display:inline-block}.pz.w{background:#fff}.pz.b{background:#111}
-.row .ctry{font-family:var(--cond);font-weight:600;font-size:12px;color:var(--muted);width:28px;flex:none}
+.row .ctry{font-family:var(--cond);font-weight:600;font-size:12px;color:var(--muted);width:48px;flex:none;white-space:nowrap}.row .ctry .cflag{font-size:14px}
 .row .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--cond);font-weight:600;font-size:16px;line-height:1.1;text-transform:uppercase;letter-spacing:.01em;color:var(--muted)}
 .row.w .nm{color:var(--win);font-weight:700}
 .row.me .nm{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
@@ -318,6 +320,9 @@ if(!DIVS.includes(div)&&div!=="Medals"&&div!=="Countries") div="Men";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CC={"France":"FRA","USA":"USA","Russia":"RUS","Germany":"GER","Türkiye":"TUR","Canada":"CAN","Switzerland":"SUI","Czech Republic":"CZE","Iran":"IRI","India":"IND","Kazakhstan":"KAZ","Kyrgyzstan":"KGZ","Georgia":"GEO","Italy":"ITA","Slovenia":"SLO","Lebanon":"LBN","Ukraine":"UKR","United Kingdom":"GBR","England":"ENG","Netherlands":"NED","Spain":"ESP","Poland":"POL","Finland":"FIN","Mongolia":"MGL","China":"CHN","Bulgaria":"BUL"};
 const cc=c=>c?(CC[c]||c.slice(0,3).toUpperCase()):"";
+const ISO={"France": "FR", "USA": "US", "Russia": "RU", "Germany": "DE", "Türkiye": "TR", "Canada": "CA", "Switzerland": "CH", "Czech Republic": "CZ", "Iran": "IR", "India": "IN", "Kazakhstan": "KZ", "Kyrgyzstan": "KG", "Georgia": "GE", "Italy": "IT", "Slovenia": "SI", "Lebanon": "LB", "Ukraine": "UA", "United Kingdom": "GB", "Netherlands": "NL", "Spain": "ES", "Poland": "PL", "Finland": "FI", "Mongolia": "MN", "China": "CN", "Bulgaria": "BG"};
+const flagE=c=>{if(c==="England")return "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";const a=ISO[c];return a?String.fromCodePoint(...[...a].map(x=>0x1F1E6+x.charCodeAt(0)-65)):"";};
+const fl=c=>{const e=flagE(c);return e?`<span class="cflag" aria-hidden="true">${e}</span> `:"";};
 const RN0={"Qualifier (last 16)":"Last 16","Quarter-final":"Quarter-finals","Semi-final":"Semi-finals","Final":"Final"};
 const RN=new Proxy(RN0,{get:(o,k)=>o[k]!=null?t(o[k]):undefined});
 function flagged(f){const c=(f.video_check||"");return /^NO|CONFLICT|differs/i.test(c);}
@@ -378,7 +383,7 @@ function boutHTML(f,abs){
   const cls=["bout",hit?"hot":"",active()&&!hit?"dim":""].join(" ");
   const row=(n,c)=>{if(!n&&f.round.startsWith("Walkover"))return `<div class="row nf"><span class="ctry"></span><span class="nm">${t("no opponent")}</span></div>`;
     const me=active()&&(!qq||n.toLowerCase().includes(qq))&&(!country||c===country);
-    return `<div class="row${f.winner===n?" w":""}${me?" me":""}"><i class="pz ${n===f.fighter_a?"w":"b"}" title="${t(n===f.fighter_a?"White pieces":"Black pieces")}"></i><span class="ctry">${esc(cc(c))}</span><span class="nm" title="${esc(n)}">${esc(n)}</span>${(k=>k?`<span class="md m-${k.toLowerCase()}" title="${MLAB[k]}">${MLAB[k]}</span>`:"")(medalOf(f,n))}</div>`;};
+    return `<div class="row${f.winner===n?" w":""}${me?" me":""}"><i class="pz ${n===f.fighter_a?"w":"b"}" title="${t(n===f.fighter_a?"White pieces":"Black pieces")}"></i><span class="ctry">${fl(c)}${esc(cc(c))}</span><span class="nm" title="${esc(n)}">${esc(n)}</span>${(k=>k?`<span class="md m-${k.toLowerCase()}" title="${MLAB[k]}">${MLAB[k]}</span>`:"")(medalOf(f,n))}</div>`;};
   return `<button class="${cls}" data-id="${f.fight_id}" style="${abs}" aria-label="${esc(f.fighter_a)} versus ${esc(f.fighter_b||"no opponent")}, ${esc(f.round)}">
     ${row(f.fighter_a,f.country_a)}${row(f.fighter_b,f.country_b)}
     <div class="foot"><span class="m">${esc(shortMethod(f))} ${esc(roundNum(f))}</span><span>${esc(LANG==="fr"?sessL(f.session).replace("Jour ","J").replace(" après-midi"," aprèm").replace(" soirée de gala"," gala"):f.session.replace(" afternoon"," PM").replace(" morning"," AM").replace("Gala night","Gala"))}</span></div>
@@ -435,14 +440,14 @@ function record(c,d){
 function countrySummary(c,d){
   const r=record(c,d),all=record(c),z={G:0,S:0,B:0};const m=medalTable(d).find(t=>t.c===c)||z,ma=medalTable().find(t=>t.c===c)||z;
   const mt=ma.G+ma.S+ma.B;
-  if(LANG==="fr")return `<div class="summary"><b>${esc(ctyL(c))}</b><span>${esc(t(d))} : ${pl(r.n,"combat","combats")}, ${r.w} V, ${r.l} D</span><span>Médailles ${esc(t(d))} : <span class="m-g">●</span> ${m.G} or · <span class="m-s">●</span> ${m.S} argent · <span class="m-b">●</span> ${m.B} bronze</span><span>Toutes divisions : ${all.w}–${all.l}, ${pl(mt,"médaille","médailles")}</span></div>`;
-  return `<div class="summary"><b>${esc(c)}</b><span>${esc(d)}: ${r.n} bouts, ${r.w} won, ${r.l} lost</span><span>${esc(d)} medals: <span class="m-g">●</span> ${m.G} gold · <span class="m-s">●</span> ${m.S} silver · <span class="m-b">●</span> ${m.B} bronze</span><span>All divisions: ${all.w}–${all.l}, ${mt} medal${mt===1?"":"s"}</span></div>`;
+  if(LANG==="fr")return `<div class="summary"><b>${fl(c)}${esc(ctyL(c))}</b><span>${esc(t(d))} : ${pl(r.n,"combat","combats")}, ${r.w} V, ${r.l} D</span><span>Médailles ${esc(t(d))} : <span class="m-g">●</span> ${m.G} or · <span class="m-s">●</span> ${m.S} argent · <span class="m-b">●</span> ${m.B} bronze</span><span>Toutes divisions : ${all.w}–${all.l}, ${pl(mt,"médaille","médailles")}</span></div>`;
+  return `<div class="summary"><b>${fl(c)}${esc(c)}</b><span>${esc(d)}: ${r.n} bouts, ${r.w} won, ${r.l} lost</span><span>${esc(d)} medals: <span class="m-g">●</span> ${m.G} gold · <span class="m-s">●</span> ${m.S} silver · <span class="m-b">●</span> ${m.B} bronze</span><span>All divisions: ${all.w}–${all.l}, ${mt} medal${mt===1?"":"s"}</span></div>`;
 }
 function medalSection(d){
   const T=medalTable(d);
   let rank=0,prev=null;
   const rows=T.map((t,i)=>{const key=t.G+"-"+t.S+"-"+t.B;if(key!==prev){rank=i+1;prev=key;}const r=record(t.c,d);
-    return `<tr data-c="${esc(t.c)}" data-d="${esc(d||"")}" class="${t.c===country?"sel":""}" tabindex="0"><td class="rk">${rank}</td><td class="cn">${esc(cc(t.c))} · ${esc(ctyL(t.c))}</td><td class="n m-g">${t.G}</td><td class="n m-s">${t.S}</td><td class="n m-b">${t.B}</td><td class="n">${t.G+t.S+t.B}</td><td class="n">${r.n}</td><td class="n">${r.w}–${r.l}</td></tr>`;}).join("");
+    return `<tr data-c="${esc(t.c)}" data-d="${esc(d||"")}" class="${t.c===country?"sel":""}" tabindex="0"><td class="rk">${rank}</td><td class="cn">${fl(t.c)}${esc(cc(t.c))} · ${esc(ctyL(t.c))}</td><td class="n m-g">${t.G}</td><td class="n m-s">${t.S}</td><td class="n m-b">${t.B}</td><td class="n">${t.G+t.S+t.B}</td><td class="n">${r.n}</td><td class="n">${r.w}–${r.l}</td></tr>`;}).join("");
   const tot=T.reduce((a,t)=>({G:a.G+t.G,S:a.S+t.S,B:a.B+t.B}),{G:0,S:0,B:0});
   const DB=FIGHTS.filter(f=>(!d||f.division===d)&&f.fighter_b&&!/Walkover|Exhibition/.test(f.round)),nc=new Set(FIGHTS.filter(f=>!d||f.division===d).map(f=>f.category)).size;
   const sm=LANG==="fr"?`${DB.length} combats · ${nc} catégories · ${tot.G} or · ${tot.S} argent · ${tot.B} bronze · ${T.length} pays`:`${DB.length} bouts · ${nc} categories · ${tot.G} gold · ${tot.S} silver · ${tot.B} bronze · ${T.length} countries`;
@@ -489,11 +494,11 @@ function openCountry(c,d){
   const body=L.map(p=>{
       const bouts=p.L.slice().sort((a,b)=>+a.round_order-+b.round_order).map(f=>{const op=f.fighter_a===p.n?f.fighter_b:f.fighter_a,won=f.winner===p.n;
         const res=!f.winner?"?":!op?t("Walkover"):(LANG==="fr"?(won?"V":"D"):(won?"W":"L"))+(shortMethod(f)!=="—"?" · "+shortMethod(f):"")+(roundNum(f)?" "+roundNum(f):"");
-        return `<button class="cb" data-open="${esc(f.fight_id)}" data-back="${esc(p.n)}"><i class="pz ${f.fighter_a===p.n?"w":"b"}"></i><span class="cr">${esc(rdL(f.round).replace(/^Quarter-final$/,"Quarter-final"))}</span><span class="co">${op?"vs "+esc(op)+" <small>"+esc(cc(f.fighter_a===p.n?f.country_b:f.country_a))+"</small>":t("no opponent")}</span><span class="cw ${won?"w":"l"}">${esc(res)}</span></button>`;}).join("");
+        return `<button class="cb" data-open="${esc(f.fight_id)}" data-back="${esc(p.n)}"><i class="pz ${f.fighter_a===p.n?"w":"b"}"></i><span class="cr">${esc(rdL(f.round).replace(/^Quarter-final$/,"Quarter-final"))}</span><span class="co">${op?"vs "+esc(op)+" <small>"+fl(f.fighter_a===p.n?f.country_b:f.country_a)+esc(cc(f.fighter_a===p.n?f.country_b:f.country_a))+"</small>":t("no opponent")}</span><span class="cw ${won?"w":"l"}">${esc(res)}</span></button>`;}).join("");
       return `<div class="cf"><div class="ch"><a href="#" data-f="${esc(p.n)}">${esc(p.n)}</a><span class="fx">${esc(catL(p.cat))}</span><span class="fr">${p.w}–${p.l}</span>${p.kind?`<span class="md m-${p.kind.toLowerCase()}">${p.res}</span>`:`<span class="fx">${esc(p.res)}</span>`}</div>${bouts}</div>`;}).join("");
   s.innerHTML=`<button class="close" id="close">${t("Close")}</button>
     <div class="eyebrow">${esc(t(d||"All divisions"))}</div>
-    <h3>${esc(ctyL(c))}</h3>
+    <h3>${fl(c)}${esc(ctyL(c))}</h3>
     <div class="fstats"><div><b>${ps.length}</b><span>${t("Fighters")}</span></div><div><b>${r.w}–${r.l}</b><span>${t("Bouts W–L")}</span></div><div><b><span class="m-g">${m.G}</span> <span class="m-s">${m.S}</span> <span class="m-b">${m.B}</span></b><span>${t("Gold · silver · bronze")}</span></div></div>
     ${body||'<p class="empty">'+t("No fighters in this division.")+'</p>'}`;
   s.hidden=false;s.scrollTop=0;
@@ -533,7 +538,7 @@ function countryCards(d){
     const body=divs.map(d=>{const L=ps.filter(p=>p.div===d).sort((a,b)=>a.ord-b.ord||a.cat.localeCompare(b.cat,undefined,{numeric:true})||a.n.localeCompare(b.n));
       return `<div class="ct">${esc(t(d))} · ${fr?pl(L.length,"combattant","combattants"):L.length+" fighter"+(L.length===1?"":"s")}</div>`+L.map(p=>`<div class="frow" data-f="${esc(p.n)}" tabindex="0"><span class="fn">${esc(p.n)}<small style="display:block;font-weight:400;color:var(--muted)">${esc(catL(p.cat))}${p.bd?" · "+esc(p.bd):""}</small></span><span class="fr">${p.w}–${p.l}</span><span class="fx">${p.kind?`<span class="md m-${p.kind.toLowerCase()}">${p.res}</span>`:esc(p.res)}</span></div>`).join("");}).join("");
     const ncat=new Set(ps.map(p=>p.cat)).size;
-    return `<div class="ccard"><h3>${esc(ctyL(c))}<small>${esc(cc(c))}</small></h3><div class="sub">${fr?`${pl(ps.length,"combattant","combattants")} dans ${pl(ncat,"catégorie","catégories")} · combats ${r.w}–${r.l}`:`${ps.length} fighter${ps.length===1?"":"s"} in ${ncat} categor${ncat===1?"y":"ies"} · bouts ${r.w}–${r.l}`} · <span class="m-g">●</span> ${g} <span class="m-s">●</span> ${s} <span class="m-b">●</span> ${b}</div>${stats?`<div class="sub">${esc(stats)}</div>`:""}${body}</div>`;}).join("");
+    return `<div class="ccard"><h3>${fl(c)}${esc(ctyL(c))}<small>${fl(c)}${esc(cc(c))}</small></h3><div class="sub">${fr?`${pl(ps.length,"combattant","combattants")} dans ${pl(ncat,"catégorie","catégories")} · combats ${r.w}–${r.l}`:`${ps.length} fighter${ps.length===1?"":"s"} in ${ncat} categor${ncat===1?"y":"ies"} · bouts ${r.w}–${r.l}`} · <span class="m-g">●</span> ${g} <span class="m-s">●</span> ${s} <span class="m-b">●</span> ${b}</div>${stats?`<div class="sub">${esc(stats)}</div>`:""}${body}</div>`;}).join("");
   const fr=LANG==="fr";
   return `<section class="cat" id="countries"><h2>${t("Countries")}<small>${d?esc(t(d))+" · ":""}${fr?cs.length+" pays":cs.length+" countr"+(cs.length===1?"y":"ies")} · ${t("ranked by medals")}</small></h2>${cards?`<div class="cgrid">${cards}</div>`:'<p class="empty">'+t("No country matches. Clear the filters.")+'</p>'}</section>`;
 }
@@ -553,7 +558,7 @@ function renderMedals(){
   const pick=country?M.filter(m=>m.country===country):[];
   const order={G:0,S:1,B:2},label=MLAB;
   const list=pick.sort((a,b)=>order[a.kind]-order[b.kind]||a.cat.localeCompare(b.cat)).map(m=>`<div><i class="m-${m.kind.toLowerCase()}">${label[m.kind]}</i><span>${esc(m.name)}<small>${esc(catL(m.cat))}</small></span></div>`).join("");
-  document.getElementById("cats").innerHTML=(country?`<section class="cat"><h2>${esc(ctyL(country))}<small>${LANG==="fr"?pl(pick.length,"médaille","médailles"):pick.length+" medal"+(pick.length===1?"":"s")}</small></h2><div class="mlist">${list||'<p class="empty">'+t("No medals.")+'</p>'}</div></section>`:"")+medalSection(mDiv)+`<section class="cat"><p class="note">${LANG==="fr"?"Classement à l'or, puis à l'argent, puis au bronze. L'or et l'argent vont aux finalistes, le bronze aux deux perdants des demi-finales, et un seul inscrit reçoit l'or. Le jury d'appel a donné une deuxième médaille d'argent en Hommes +100 (Feujio) et des bronzes supplémentaires en Hommes -79 (Perevalov, Percoskie). Les exhibitions ne comptent pas. Combats et V–D ne comptent que la division, sans forfaits ni exhibitions ; un combat entre deux combattants du même pays compte pour les deux. Cliquez sur un pays pour voir ses combattants et leurs résultats dans la division.":"Ranked by gold, then silver, then bronze. Gold and silver go to the finalists, bronze to both semi-final losers, and sole entrants get gold. The appeals committee gave a second silver in Men +100 (Feujio) and extra bronzes in Men -79 (Perevalov, Percoskie). Exhibition bouts don't count. Bouts and W–L count that division only, without walkovers and exhibitions; a bout between two fighters of the same country counts for both. Click a country to see its fighters and results in that division."}</p></section>`+countryCards(mDiv);
+  document.getElementById("cats").innerHTML=(country?`<section class="cat"><h2>${fl(country)}${esc(ctyL(country))}<small>${LANG==="fr"?pl(pick.length,"médaille","médailles"):pick.length+" medal"+(pick.length===1?"":"s")}</small></h2><div class="mlist">${list||'<p class="empty">'+t("No medals.")+'</p>'}</div></section>`:"")+medalSection(mDiv)+`<section class="cat"><p class="note">${LANG==="fr"?"Classement à l'or, puis à l'argent, puis au bronze. L'or et l'argent vont aux finalistes, le bronze aux deux perdants des demi-finales, et un seul inscrit reçoit l'or. Le jury d'appel a donné une deuxième médaille d'argent en Hommes +100 (Feujio) et des bronzes supplémentaires en Hommes -79 (Perevalov, Percoskie). Les exhibitions ne comptent pas. Combats et V–D ne comptent que la division, sans forfaits ni exhibitions ; un combat entre deux combattants du même pays compte pour les deux. Cliquez sur un pays pour voir ses combattants et leurs résultats dans la division.":"Ranked by gold, then silver, then bronze. Gold and silver go to the finalists, bronze to both semi-final losers, and sole entrants get gold. The appeals committee gave a second silver in Men +100 (Feujio) and extra bronzes in Men -79 (Perevalov, Percoskie). Exhibition bouts don't count. Bouts and W–L count that division only, without walkovers and exhibitions; a bout between two fighters of the same country counts for both. Click a country to see its fighters and results in that division."}</p></section>`+countryCards(mDiv);
 }
 
 const tx=(f,k)=>LANG==="fr"&&f[k+"_fr"]?f[k+"_fr"]:f[k];
@@ -576,10 +581,10 @@ function openFighter(n){
     const won=f.winner===n,ex=/Exhibition/.test(f.round),wo=/Walkover/.test(f.round);
     const res=!f.winner?t("Result unknown"):wo&&!op?t("Walkover"):t(won?"Won":"Lost")+(shortMethod(f)!=="—"?" · "+shortMethod(f):"")+(roundNum(f)?" "+roundNum(f):"");
     return `<button class="fbout" data-open="${esc(f.fight_id)}" data-back="${esc(n)}"><div class="rd"><span>${esc(rdL(f.round))}</span><span class="res ${won?"w":"l"}">${esc(res)}</span></div>
-      <div class="op">${op?`<i class="pz ${f.fighter_a===n?"w":"b"}" title="${t(f.fighter_a===n?"White pieces":"Black pieces")}"></i> ${t(f.fighter_a===n?"White":"Black")} vs ${esc(op)} <span style="color:var(--muted)">${esc(cc(oc))}</span>`:t("No opponent")} · <span style="color:var(--muted)">${esc(catL(f.category))} · ${esc(f.date)}</span></div>
+      <div class="op">${op?`<i class="pz ${f.fighter_a===n?"w":"b"}" title="${t(f.fighter_a===n?"White pieces":"Black pieces")}"></i> ${t(f.fighter_a===n?"White":"Black")} vs ${esc(op)} <span style="color:var(--muted)">${fl(oc)}${esc(cc(oc))}</span>`:t("No opponent")} · <span style="color:var(--muted)">${esc(catL(f.category))} · ${esc(f.date)}</span></div>
       ${tx(f,"video_comment")?`<p>${esc(tx(f,"video_comment"))}</p>`:""}</button>`;}).join("");
   s.innerHTML=`<button class="close" id="close">${t("Close")}</button>
-    <div class="eyebrow">${esc(ctyL(c))} · ${esc([...new Set(L.map(f=>catL(f.category)))].join(", "))}</div>
+    <div class="eyebrow">${fl(c)}${esc(ctyL(c))} · ${esc([...new Set(L.map(f=>catL(f.category)))].join(", "))}</div>
     <h3>${esc(n)}</h3>
     ${awardsOf(n).map(awardHTML).join("")}
     ${md.length?`<div style="margin-top:6px">${md.map(m=>`<span class="md m-${m.kind.toLowerCase()}">${MLAB[m.kind]} · ${esc(catL(m.cat))}</span>`).join(" ")}</div>`:""}
@@ -607,7 +612,7 @@ function open(id,back){
     ${back?`<a href="#" class="back" data-f="${esc(back)}">← ${LANG==="fr"?"Tous les combats de":"All bouts of"} ${esc(back)}</a>`:""}
     <div class="eyebrow">${esc(f.fight_id)} · ${esc(catL(f.category))} · ${esc(rdL(f.round))}</div>
     <h3><a href="#" class="fl" data-f="${esc(f.fighter_a)}">${esc(f.fighter_a)}</a> <span class="vs">vs</span> ${f.fighter_b?`<a href="#" class="fl" data-f="${esc(f.fighter_b)}">${esc(f.fighter_b)}</a>`:t("no opponent")}</h3>
-    <div style="color:var(--muted);font-size:13px">${esc(ctyL(f.country_a))}${f.country_b?" · "+esc(ctyL(f.country_b)):""}</div>
+    <div style="color:var(--muted);font-size:13px">${fl(f.country_a)}${esc(ctyL(f.country_a))}${f.country_b?" · "+fl(f.country_b)+esc(ctyL(f.country_b)):""}</div>
     <div class="verdict"><b>${esc(f.winner||t("Unknown"))}</b><span>${esc(shortMethod(f))}${roundNum(f)?" · "+roundNum(f):""}</span></div>
     ${AWARDS.filter(a=>a.id===f.fight_id).map(awardHTML).join("")}
     ${HL.filter(h=>h[4]===f.fight_id).map(h=>`<a class="hlk" href="${hlURL(h)}" target="_blank" rel="noopener">${HLC[h[0]][0]} ${esc(LANG==="fr"?h[6]:h[5])} <span>▶ ${esc(h[3])}</span></a>`).join("")}
@@ -658,7 +663,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementB
 
 fetch("fights.json").then(r=>r.json()).then(d=>{FIGHTS=d;
   const cs=[...new Set(d.flatMap(f=>[f.country_a,f.country_b]).filter(Boolean))].sort();
-  document.getElementById("ctry").insertAdjacentHTML("beforeend",cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(""));
+  document.getElementById("ctry").insertAdjacentHTML("beforeend",cs.map(c=>`<option value="${esc(c)}">${flagE(c)} ${esc(c)}</option>`).join(""));
   applyLang();render();})
   .catch(()=>{document.getElementById("cats").innerHTML='<p class="empty">'+t("The bout data did not load. Reload the page to try again.")+'</p>';});
 </script>
