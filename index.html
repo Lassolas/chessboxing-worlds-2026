@@ -291,7 +291,7 @@ const FR={"Weight classes":"Catégories de poids","Gold, no fight":"Or sans comb
  "Won":"Victoire","Lost":"Défaite","won":"victoire","lost":"défaite","Record":"Bilan","Wins by chess":"Victoires aux échecs","Wins by boxing":"Victoires en boxe",
  "Fighters":"Combattants","Bouts W–L":"Combats V–D","Gold · silver · bronze":"Or · argent · bronze","No fighters in this division.":"Aucun combattant dans cette division.",
  "All divisions":"Toutes divisions","All countries":"Tous les pays","Find a fighter…":"Chercher un combattant…","Loading bouts…":"Chargement des combats…",
- "Country":"Pays","Total":"Total","Bouts":"Combats","W–L":"V–D","Format":"Format","By chess":"Aux échecs","By boxing":"En boxe","Avg finish":"Fin moy.",
+ "Country":"Pays","Total":"Total","Bouts":"Combats","W–L":"V–D","Format":"Format","By chess":"Aux échecs","By boxing":"En boxe","Avg finish":"Fin moy.","No result":"Sans combat",
  "All bouts":"Tous les combats","5 rounds · Men & Women before the final":"5 rounds · Hommes et Femmes avant la finale","5 rounds · Juniors & Masters (2-min boxing, headgear)":"5 rounds · Juniors et Masters (boxe 2 min, casque)","7 rounds · Men & Women finals":"7 rounds · finales Hommes et Femmes",
  "Pieces":"Pièces","Method":"Méthode","Ended in":"Fin au round","Stoppages":"Arrêts","Video":"Vidéo","Scheduled":"Programmé","Notes":"Notes","No video yet":"Pas encore de vidéo",
  "Round by round":"Round par round","Chess":"Échecs","Boxing":"Boxe","none":"aucun",
@@ -462,7 +462,7 @@ function sub(f){const m=(f.win_method||"").toLowerCase(),v=(f.video_method||"").
   if(t.includes("resign"))return "Resign";if(/\btime\b/.test(t))return "Time";if(t.includes("checkmate"))return "Mate";
   if(t.includes("point")||t.includes("judge"))return "Judges";
   if(/\bko\b/.test(t)&&!t.includes("tko"))return "KO";
-  if(/tko|retire|stoppage/.test(t))return "TKO";
+  if(/tko|retire|stoppage|disqualif/.test(t))return "TKO";
   return "";}
 const KIND={Mate:"chess",Time:"chess",Resign:"chess",KO:"boxing",TKO:"boxing",Judges:"boxing",Appeal:"appeal"};
 function how(f){return KIND[sub(f)]||"";}
@@ -547,11 +547,15 @@ function renderCountries(){
   const rn=L=>L.map(f=>parseInt(f.video_round)).filter(x=>x>0);
   const elite=f=>f.division==="Men"||f.division==="Women";
   const FMT=[["All bouts",()=>true],["5 rounds · Men & Women before the final",f=>elite(f)&&f.round!=="Final"],["5 rounds · Juniors & Masters (2-min boxing, headgear)",f=>!elite(f)],["7 rounds · Men & Women finals",f=>elite(f)&&f.round==="Final"]];
-  const srows=FMT.map(([lab,fn])=>{const A=FIGHTS.filter(f=>real(f)&&fn(f)),tt=split(A,()=>true),n=A.length,pc=k=>n?Math.round(100*tt[k]/n)+"%":"–";
+  const srows=FMT.map(([lab,fn])=>{const A=FIGHTS.filter(f=>real(f)&&fn(f)),tt=split(A,()=>true),n=A.length;tt.other=n-tt.chess-tt.boxing-tt.appeal;
+    const K=["chess","boxing","appeal","other"],raw=K.map(k=>n?100*tt[k]/n:0),P=raw.map(Math.floor);let left=n?100-P.reduce((a,b)=>a+b,0):0;
+    K.map((k,i)=>i).sort((a,b)=>(raw[b]-P[b])-(raw[a]-P[a])).forEach(i=>{if(left>0&&tt[K[i]]){P[i]++;left--;}});
+    const pc=k=>n?P[K.indexOf(k)]+"%":"–",oth=A.filter(f=>!how(f)),ow=oth.filter(f=>/walkover/i.test(f.win_method||"")).length,ons=oth.length-ow;
+    const odet=[ow?(LANG==="fr"?`${ow} forfait${ow>1?"s":""} médica${ow>1?"ux":"l"}`:`${ow} medical walkover${ow>1?"s":""}`):"",ons?(LANG==="fr"?`${ons} non montré${ons>1?"s":""}`:`${ons} not shown`):""].filter(Boolean).join(" · ");
     const sc=k=>A.filter(f=>sub(f)===k).length,det=ks=>ks.map(k=>`${sc(k)} ${t(k).toLowerCase()}`).join(" · ");
-    return `<tr><td class="cn">${esc(t(lab))}</td><td class="n">${n}</td><td class="n">${tt.chess} <small>${pc("chess")}</small><br><small>${det(["Mate","Time","Resign"])}</small></td><td class="n">${tt.boxing} <small>${pc("boxing")}</small><br><small>${det(["KO","TKO","Judges"])}</small></td><td class="n">${tt.appeal}</td><td class="n">${avg(rn(A))}</td></tr>`;}).join("");
-  const hdr=`<div class="tw" style="margin-bottom:16px"><table class="medals stats"><thead><tr><th>${t("Format")}</th><th class="n">${t("Bouts")}</th><th class="n">${t("By chess")}</th><th class="n">${t("By boxing")}</th><th class="n">${t("Appeal")}</th><th class="n">${t("Avg finish")}</th></tr></thead><tbody>${srows}</tbody></table></div>`;
-  document.getElementById("cats").innerHTML=factsHTML()+hlHTML()+`<section class="cat" id="formats"><h2>${LANG==="fr"?"Formats et façons de gagner":"Formats and how bouts were won"}</h2>${hdr}<p class="note">${LANG==="fr"?"Les bilans excluent forfaits et exhibitions. Victoires aux échecs : mat, temps ou abandon. Victoires en boxe : KO, TKO (abandons et arrêts médicaux compris) ou décision des juges, qui départage un combat nul sur l'échiquier. Appel : résultats inversés par le jury d'appel. Fin moy. : round moyen de fin des combats. Cliquez sur un combattant pour voir tous ses combats.":"Records leave out walkovers and exhibitions. Chess wins are checkmate, time or resignation. Boxing wins are KO, TKO (incl. retirements and medical stoppages) or a judges’ decision, which settles a bout that ends drawn on the board. Appeal: results reversed by the appeals committee. Avg finish is the average round in which bouts ended. Click a fighter to see all their bouts."}</p></section>`;
+    return `<tr><td class="cn">${esc(t(lab))}</td><td class="n">${n}</td><td class="n">${tt.chess} <small>${pc("chess")}</small><br><small>${det(["Mate","Time","Resign"])}</small></td><td class="n">${tt.boxing} <small>${pc("boxing")}</small><br><small>${det(["KO","TKO","Judges"])}</small></td><td class="n">${tt.appeal} <small>${pc("appeal")}</small></td><td class="n">${tt.other} <small>${pc("other")}</small>${odet?`<br><small>${odet}</small>`:""}</td><td class="n">${avg(rn(A))}</td></tr>`;}).join("");
+  const hdr=`<div class="tw" style="margin-bottom:16px"><table class="medals stats"><thead><tr><th>${t("Format")}</th><th class="n">${t("Bouts")}</th><th class="n">${t("By chess")}</th><th class="n">${t("By boxing")}</th><th class="n">${t("Appeal")}</th><th class="n">${t("No result")}</th><th class="n">${t("Avg finish")}</th></tr></thead><tbody>${srows}</tbody></table></div>`;
+  document.getElementById("cats").innerHTML=factsHTML()+hlHTML()+`<section class="cat" id="formats"><h2>${LANG==="fr"?"Formats et façons de gagner":"Formats and how bouts were won"}</h2>${hdr}<p class="note">${LANG==="fr"?"Les bilans excluent forfaits et exhibitions. Victoires aux échecs : mat, temps ou abandon. Victoires en boxe : KO, TKO (abandons et arrêts médicaux compris) ou décision des juges, qui départage un combat nul sur l'échiquier. Appel : résultats inversés par le jury d'appel. Sans combat : forfait médical avant le combat, ou fin du combat non montrée sur le stream. Fin moy. : round moyen de fin des combats. Cliquez sur un combattant pour voir tous ses combats.":"Records leave out walkovers and exhibitions. Chess wins are checkmate, time or resignation. Boxing wins are KO, TKO (incl. retirements and medical stoppages) or a judges’ decision, which settles a bout that ends drawn on the board. Appeal: results reversed by the appeals committee. No result: a medical walkover before the bout, or a finish not shown on the stream. Avg finish is the average round in which bouts ended. Click a fighter to see all their bouts."}</p></section>`;
 }
 function renderMedals(){
   const M=medalists();
