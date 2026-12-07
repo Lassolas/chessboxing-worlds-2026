@@ -90,6 +90,7 @@ section.cat h2 small{font-family:var(--cond);font-size:15px;font-weight:600;text
 .medals .rk{font-family:var(--display);font-size:22px;color:var(--muted)}
 .medals .cn{font-family:var(--cond);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.02em}
 .medals td.m-g,.medals td.m-s,.medals td.m-b{font-weight:700}
+.medals tr.z td{color:var(--muted)}.medals tr.z td.m-g,.medals tr.z td.m-s,.medals tr.z td.m-b{font-weight:400}
 .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:12px}
 .mlist div{background:var(--panel);padding:8px 12px;display:flex;gap:10px;align-items:baseline;min-width:0}
 .mlist i{font-style:normal;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:14px;flex:none;width:58px}
@@ -309,7 +310,8 @@ const rdL=r=>LANG==="fr"?({"Qualifier (last 16)":"8e de finale","Quarter-final":
 const MLAB={get G(){return t("Gold")},get S(){return t("Silver")},get B(){return t("Bronze")}};
 function medalTable(d){
   const T={};for(const m of medalists()){if(d&&m.div!==d)continue;const t=T[m.country]||(T[m.country]={c:m.country,G:0,S:0,B:0});t[m.kind]++;}
-  return Object.values(T).sort((a,b)=>b.G-a.G||b.S-a.S||b.B-a.B||a.c.localeCompare(b.c));
+  for(const f of FIGHTS){if(d&&f.division!==d)continue;for(const c of [f.country_a,f.country_b])if(c&&!T[c])T[c]={c,G:0,S:0,B:0};}
+  return Object.values(T).sort((a,b)=>b.G-a.G||b.S-a.S||b.B-a.B||ctyL(a.c).localeCompare(ctyL(b.c),LANG));
 }
 const matchQ=f=>{const qq=q.toLowerCase();return !qq||f.fighter_a.toLowerCase().includes(qq)||(f.fighter_b||"").toLowerCase().includes(qq);};
 const matchC=f=>!country||f.country_a===country||f.country_b===country;
@@ -447,10 +449,11 @@ function medalSection(d){
   const T=medalTable(d);
   let rank=0,prev=null;
   const rows=T.map((t,i)=>{const key=t.G+"-"+t.S+"-"+t.B;if(key!==prev){rank=i+1;prev=key;}const r=record(t.c,d);
-    return `<tr data-c="${esc(t.c)}" data-d="${esc(d||"")}" class="${t.c===country?"sel":""}" tabindex="0"><td class="rk">${rank}</td><td class="cn">${fl(t.c)}${esc(cc(t.c))} · ${esc(ctyL(t.c))}</td><td class="n m-g">${t.G}</td><td class="n m-s">${t.S}</td><td class="n m-b">${t.B}</td><td class="n">${t.G+t.S+t.B}</td><td class="n">${r.n}</td><td class="n">${r.w}–${r.l}</td></tr>`;}).join("");
+    return `<tr data-c="${esc(t.c)}" data-d="${esc(d||"")}" class="${t.c===country?"sel":""}${t.G+t.S+t.B?"":" z"}" tabindex="0"><td class="rk">${rank}</td><td class="cn">${fl(t.c)}${esc(cc(t.c))} · ${esc(ctyL(t.c))}</td><td class="n m-g">${t.G}</td><td class="n m-s">${t.S}</td><td class="n m-b">${t.B}</td><td class="n">${t.G+t.S+t.B}</td><td class="n">${r.n}</td><td class="n">${r.w}–${r.l}</td></tr>`;}).join("");
+  const nm=T.filter(t=>t.G+t.S+t.B).length;
   const tot=T.reduce((a,t)=>({G:a.G+t.G,S:a.S+t.S,B:a.B+t.B}),{G:0,S:0,B:0});
   const DB=FIGHTS.filter(f=>(!d||f.division===d)&&f.fighter_b&&!/Walkover|Exhibition/.test(f.round)),nc=new Set(FIGHTS.filter(f=>!d||f.division===d).map(f=>f.category)).size;
-  const sm=LANG==="fr"?`${DB.length} combats · ${nc} catégories · ${tot.G} or · ${tot.S} argent · ${tot.B} bronze · ${T.length} pays`:`${DB.length} bouts · ${nc} categories · ${tot.G} gold · ${tot.S} silver · ${tot.B} bronze · ${T.length} countries`;
+  const sm=LANG==="fr"?`${DB.length} combats · ${nc} catégories · ${tot.G} or · ${tot.S} argent · ${tot.B} bronze · ${T.length} pays dont ${nm} médaillés`:`${DB.length} bouts · ${nc} categories · ${tot.G} gold · ${tot.S} silver · ${tot.B} bronze · ${T.length} countries, ${nm} with medals`;
   const chips=`<div class="hlf" role="group">${[""].concat(DIVS).map(x=>`<button data-md="${x}" aria-pressed="${mDiv===x}">${x?esc(t(x)):t("All divisions")}</button>`).join("")}</div>`;
   return `<section class="cat" id="medaltable"><h2>${d?esc(t(d)):t("All divisions")}<small>${sm}</small></h2>${chips}
     <div class="tw"><table class="medals"><thead><tr><th>#</th><th>${t("Country")}</th><th class="n">${t("Gold")}</th><th class="n">${t("Silver")}</th><th class="n">${t("Bronze")}</th><th class="n">${t("Total")}</th><th class="n">${t("Bouts")}</th><th class="n">${t("W–L")}</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
@@ -562,7 +565,7 @@ function renderMedals(){
   const pick=country?M.filter(m=>m.country===country):[];
   const order={G:0,S:1,B:2},label=MLAB;
   const list=pick.sort((a,b)=>order[a.kind]-order[b.kind]||a.cat.localeCompare(b.cat)).map(m=>`<div><i class="m-${m.kind.toLowerCase()}">${label[m.kind]}</i><span>${esc(m.name)}<small>${esc(catL(m.cat))}</small></span></div>`).join("");
-  document.getElementById("cats").innerHTML=(country?`<section class="cat"><h2>${fl(country)}${esc(ctyL(country))}<small>${LANG==="fr"?pl(pick.length,"médaille","médailles"):pick.length+" medal"+(pick.length===1?"":"s")}</small></h2><div class="mlist">${list||'<p class="empty">'+t("No medals.")+'</p>'}</div></section>`:"")+medalSection(mDiv)+`<section class="cat"><p class="note">${LANG==="fr"?"Classement à l'or, puis à l'argent, puis au bronze. L'or et l'argent vont aux finalistes, le bronze aux deux perdants des demi-finales, et un seul inscrit reçoit l'or. Le jury d'appel a donné une deuxième médaille d'argent en Hommes +100 (Feujio) et des bronzes supplémentaires en Hommes -79 (Perevalov, Percoskie). Les exhibitions ne comptent pas. Combats et V–D ne comptent que la division, sans forfaits ni exhibitions ; un combat entre deux combattants du même pays compte pour les deux. Cliquez sur un pays pour voir ses combattants et leurs résultats dans la division.":"Ranked by gold, then silver, then bronze. Gold and silver go to the finalists, bronze to both semi-final losers, and sole entrants get gold. The appeals committee gave a second silver in Men +100 (Feujio) and extra bronzes in Men -79 (Perevalov, Percoskie). Exhibition bouts don't count. Bouts and W–L count that division only, without walkovers and exhibitions; a bout between two fighters of the same country counts for both. Click a country to see its fighters and results in that division."}</p></section>`+countryCards(mDiv);
+  document.getElementById("cats").innerHTML=(country?`<section class="cat"><h2>${fl(country)}${esc(ctyL(country))}<small>${LANG==="fr"?pl(pick.length,"médaille","médailles"):pick.length+" medal"+(pick.length===1?"":"s")}</small></h2><div class="mlist">${list||'<p class="empty">'+t("No medals.")+'</p>'}</div></section>`:"")+medalSection(mDiv)+`<section class="cat"><p class="note">${LANG==="fr"?"Classement à l'or, puis à l'argent, puis au bronze ; les pays sans médaille suivent, par ordre alphabétique. L'or et l'argent vont aux finalistes, le bronze aux deux perdants des demi-finales, et un seul inscrit reçoit l'or. Le jury d'appel a donné une deuxième médaille d'argent en Hommes +100 (Feujio) et des bronzes supplémentaires en Hommes -79 (Perevalov, Percoskie). Les exhibitions ne comptent pas. Combats et V–D ne comptent que la division, sans forfaits ni exhibitions ; un combat entre deux combattants du même pays compte pour les deux. Cliquez sur un pays pour voir ses combattants et leurs résultats dans la division.":"Ranked by gold, then silver, then bronze; countries without a medal follow in alphabetical order. Gold and silver go to the finalists, bronze to both semi-final losers, and sole entrants get gold. The appeals committee gave a second silver in Men +100 (Feujio) and extra bronzes in Men -79 (Perevalov, Percoskie). Exhibition bouts don't count. Bouts and W–L count that division only, without walkovers and exhibitions; a bout between two fighters of the same country counts for both. Click a country to see its fighters and results in that division."}</p></section>`+countryCards(mDiv);
 }
 
 const tx=(f,k)=>LANG==="fr"&&f[k+"_fr"]?f[k+"_fr"]:f[k];
